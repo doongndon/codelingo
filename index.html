@@ -75,6 +75,9 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 .qa .body{font-size:16px;line-height:1.7;margin-bottom:16px;white-space:pre-wrap}
 .qa .oh{margin-bottom:6px}.qa .req{margin-bottom:14px}
 .dot.ex{border-radius:22px}
+.dot.ext:not(.lock){background:#fff;color:var(--c);border:3px dashed var(--c);box-shadow:none}
+.lbl small{font-size:12px;font-weight:500;color:var(--m)}
+.uh .icon{padding:2px}.uh .icon svg{width:16px;height:16px}
 .nb{width:100%;text-align:left;color:inherit}.nb>svg{color:var(--m)}
 .nc{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .nc p{font-size:15px;line-height:1.65;white-space:pre-wrap}.nc pre{margin:0;font-size:13px}
@@ -263,7 +266,7 @@ const I={
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=()=>{for(;;){try{return localStorage.setItem(KEY,JSON.stringify(S))}catch(e){const k=Object.keys(S.les||{});if(!k.length)return;delete S.les[k[0]]}}};
 let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,400)};
-let S=Object.assign({key:'',model:MODELS[0][0],xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),course:'python',prog:{},log:{},goal:30,sound:true,custom:[],notes:[],chat:[],chal:null,cards:{},les:{},labs:[],uc:{}},load());
+let S=Object.assign({key:'',model:MODELS[0][0],xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),course:'python',prog:{},log:{},goal:30,sound:true,custom:[],notes:[],chat:[],chal:null,cards:{},les:{},labs:[],uc:{},ext:{}},load());
 S.stat=Object.assign({lessons:0,ok:0,ng:0,perfect:0,ch:0,fixed:0},S.stat);
 S.code=Object.assign({lang:'python',src:{},stdin:'',lv:0},S.code);
 if(S.day){if(S.day.d)S.log[S.day.d]=(S.log[S.day.d]||0)+S.day.xp;delete S.day}
@@ -273,7 +276,8 @@ const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
 const streak=()=>[today(),today(-1)].includes(S.lastDay)?S.streak:0;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const courses=()=>[...BASE,...S.custom];
+const withExt=c=>{const e=S.ext[c.id];if(!e?.length)return c;const units=[...(c.units||[[c.name+' 기초',c.topics]]),...e];return {...c,units,topics:units.flatMap(u=>u[1]),n0:c.topics.length,ne:e.length}};
+const courses=()=>[...BASE,...S.custom].map(withExt);
 const course=id=>courses().find(c=>c.id===id)||BASE[0];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const norm=s=>String(s).trim().replace(/\s+/g,' ').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/;$/,'');
@@ -337,15 +341,17 @@ function home(){go(tab)}
 function learn(){
  const c=course(S.course),p=S.prog[c.id]||{},done=c.topics.filter((_,i)=>p[i]).length,tx=S.log[today()]||0,us={},ue={};
  c.units?.reduce((n,u,k)=>(us[n]=`${k+1}단원 · ${u[0]}`,ue[n+u[1].length-1]=k,n+u[1].length),0);
+ const all=done===c.topics.length,ls=c.ne?c.topics.length-c.units.at(-1)[1].length:-1,del=ls>=0&&uIdx(c,c.units.length-1).every(i=>!p[i]);
  shell(`<div class="chips">${courses().map(x=>`<button class="chip ${x.id===c.id?'on':''}" style="--c:${x.color}" onclick="setCourse('${x.id}')">${h(x.name)}</button>`).join('')}<button class="chip add" onclick="addCourse()">${I.plus}과정 추가</button></div>
  <section class="goal"><div><b>오늘의 목표</b><span>${tx} / ${S.goal} XP</span></div><div class="bar"><i style="width:${Math.min(100,tx/S.goal*100)}%"></i></div>${S.hearts<MAXH?`<p class="note">다음 하트까지 약 ${heartWait()}분</p>`:''}</section>
  <div class="unit" style="--c:${c.color}"><div><small>${h(c.name)} 과정${c.units?` · ${c.units.length}단원`:''}</small><h2>${done} / ${c.topics.length} 주제 완료</h2></div>${c.custom?`<button class="ubtn" title="과정 삭제" onclick="delCourse('${c.id}')">${I.trash}</button>`:''}</div>
  <div class="path">${c.topics.map((t,i)=>{
   const lv=p[i]||0,open=i===0||(p[i-1]||0)>0||lv>0,cls=!open?'lock':lv>=3?'max':lv?'done':'cur';
-  return `${us[i]?`<div class="uh" style="--c:${c.color}">${h(us[i])}</div>`:''}<div class="node" style="transform:translateX(${Math.round(Math.sin(i*.9)*70)}px)">
+  return `${us[i]?`<div class="uh" style="--c:${c.color}">${h(us[i])}${i===ls&&del?`<button class="icon" title="이 단원 삭제" onclick="delUnit()">${I.trash}</button>`:''}</div>`:''}<div class="node" style="transform:translateX(${Math.round(Math.sin(i*.9)*70)}px)">
   <button class="dot ${cls}" style="--c:${c.color}" ${open?`onclick="nodeMenu(${i})"`:''}>${!open?I.lock:lv>=3?I.star:lv?I.check:I.code}</button>
-  <div class="lbl">${h(t)}${lv?`<span class="lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(3-lv)}</span>`:''}</div></div>${ue[i]!=null?exNode(c,ue[i],p):''}`}).join('')}</div>`);
- if(c.units&&done)setTimeout(()=>document.querySelector('.dot.cur')?.scrollIntoView({block:'center'}));
+  <div class="lbl">${h(t)}${lv?`<span class="lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(3-lv)}</span>`:''}</div></div>${ue[i]!=null?exNode(c,ue[i],p):''}`}).join('')}
+ <div class="node"><button class="dot ext ${all?'':'lock'}" style="--c:${c.color}" ${all?'onclick="extMenu()"':''}>${all?I.plus:I.lock}</button><div class="lbl">과정 연장<small>${all?'다음 단원 만들기':'모든 주제를 끝내면 열림'}</small></div></div></div>`);
+ if(c.units&&done)setTimeout(()=>document.querySelector('.dot.cur,.dot.ext:not(.lock)')?.scrollIntoView({block:'center'}));
 }
 function exNode(c,k,p){
  const open=uIdx(c,k).every(i=>p[i]),ok=(S.uc[c.id]||{})[k];
@@ -355,6 +361,34 @@ function examMenu(k){
  const c=course(S.course),n=uIdx(c,k).length,ok=(S.uc[c.id]||{})[k];
  modal(`<small class="note">${h(c.name)} · ${k+1}단원 ${h(c.units[k][0])}</small><h3>${k+1}단원 마무리 시험</h3><p class="note">이 단원의 ${n}개 주제에서 12문제가 나옵니다. 10문제 이상 맞히면 통과이고, 하트는 줄지 않습니다.${ok?'<br>이미 통과한 시험입니다. 다시 풀어도 됩니다.':''}</p>
  <button class="btn" onclick="closeModal();begin({mode:'test',ci:'${c.id}',u:${k},exam:1,topic:'${k+1}단원 시험'})">시험 시작</button>`);
+}
+function extMenu(){
+ const c=course(S.course);
+ modal(`<small class="note">${h(c.name)} · 과정 연장</small><h3>${(c.units?.length||1)+1}단원 만들기</h3><p class="note">지금까지 배운 단원과 주제를 바탕으로 AI가 한 단계 더 깊은 단원(주제 6개)을 만들어 학습 경로 뒤에 붙입니다. 새 단원의 주제를 하나도 시작하지 않았다면 단원 제목 옆 버튼으로 지울 수 있습니다.</p>
+ <div class="fbb"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" id="mub" onclick="makeUnit()">단원 만들기</button></div>`);
+}
+async function makeUnit(){
+ if(!S.key)return settings('먼저 API 키를 입력하세요.');
+ const c=course(S.course),us=c.units||[[c.name+' 기초',c.topics]],b=$('mub');
+ b.disabled=true;b.textContent='만드는 중...';
+ try{
+  const j=await askJSON(`너는 코딩 교육과정 설계자다. "${c.name}" 과정을 모두 마친 학습자가 이어서 배울 다음 단원 하나를 만든다.
+${c.ai||''}
+지금까지의 단원과 주제:
+${us.map((u,k)=>`${k+1}단원 ${u[0]}: ${u[1].join(', ')}`).join('\n')}
+- 앞 단원보다 한 단계 깊은 내용으로, 이미 있는 주제와 겹치지 않게 한다.
+- 단원 이름은 한국어 12자 이내, 주제는 6개이고 각각 한국어 15자 이내로 쉬운 것부터 순서대로 쓴다.
+JSON만 출력: {"name":"","topics":["",""]}`,800);
+  const t=[...new Set((Array.isArray(j.topics)?j.topics:[]).map(x=>String(x).trim()).filter(x=>x&&!c.topics.includes(x)))].slice(0,8);
+  if(!j.name||t.length<3)throw new Error('단원을 받지 못했습니다. 다시 시도해 주세요.');
+  (S.ext[c.id]||(S.ext[c.id]=[])).push([String(j.name).trim().slice(0,20),t]);
+  save();closeModal();learn();toast(`${us.length+1}단원 ${j.name} 추가`);
+ }catch(e){toast(e.message);b.disabled=false;b.textContent='단원 만들기'}
+}
+function delUnit(){
+ const c=course(S.course),k=c.units.length-1;
+ if(!confirm(`${k+1}단원 ${c.units[k][0]}을(를) 지울까요?`))return;
+ S.ext[c.id].pop();if(S.uc[c.id])delete S.uc[c.id][k];save();learn();
 }
 function viewNote(k){
  const n=S.cards[decodeURIComponent(k)];if(!n)return;
@@ -392,7 +426,7 @@ async function makeCourse(){
 }
 function delCourse(id){
  if(!confirm('이 과정과 진도를 삭제할까요?'))return;
- S.custom=S.custom.filter(c=>c.id!==id);delete S.prog[id];S.course='python';
+ S.custom=S.custom.filter(c=>c.id!==id);delete S.prog[id];delete S.ext[id];S.course='python';
  if(S.code.lang===id)S.code.lang='python';
  save();learn();
 }
@@ -887,7 +921,7 @@ const BADGES=[
  ['단원 정복','단원 시험 1회 통과',()=>Object.values(S.uc).some(o=>Object.keys(o).length)],
  ['게임 엔진 입문','유니티나 언리얼 1단원 시험 통과',()=>S.uc.unity?.[0]||S.uc.unreal?.[0]],
  ['노트 수집가','개념 노트 20개 모으기',()=>Object.keys(S.cards).length>=20],
- ['과정 완주','한 과정의 모든 주제 완료',()=>courses().some(c=>c.topics.every((_,i)=>(S.prog[c.id]||{})[i]))]
+ ['과정 완주','한 과정의 모든 주제 완료',()=>courses().some(c=>c.topics.slice(0,c.n0||c.topics.length).every((_,i)=>(S.prog[c.id]||{})[i]))]
 ];
 function stats(){
  const days=[...Array(7)].map((_,i)=>today(i-6)),mx=Math.max(S.goal,...days.map(d=>S.log[d]||0));
