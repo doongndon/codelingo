@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코드링고</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--g:#16a34a;--gd:#15803d;--r:#dc2626;--bg:#f6f7f9;--line:#e5e7eb;--t:#111827;--m:#6b7280;--mono:Consolas,'D2Coding',monospace}
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--t)}
+svg{width:20px;height:20px;flex:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+code{font-family:var(--mono);font-size:.92em;background:#f1f5f9;padding:1px 5px;border-radius:5px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:12px;font:14px/1.6 var(--mono);overflow-x:auto;margin-bottom:18px}
+#app{max-width:680px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column}
+.top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:14px;z-index:5}
+.logo{display:flex;align-items:center;gap:6px;color:var(--g);font-size:17px;margin-right:auto}
+.st{display:flex;align-items:center;gap:5px;font-weight:700}
+.fl{color:#ea580c}.xp{color:#ca8a04}.ht{color:var(--r)}
+.icon{color:var(--m);padding:4px;display:flex}
+.main{flex:1;padding:16px 16px 28px}
+.nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;font-size:12px;font-weight:600;color:#9ca3af}
+.nav button.on{color:var(--g)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.chip{padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap;color:var(--m);background:#fff}
+.chip.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 8%,#fff)}
+.chip.add{display:flex;align-items:center;gap:4px;border-style:dashed}
+.chip.add svg{width:14px;height:14px}
+.goal{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+.goal>div:first-child{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
+.goal .note{margin-top:8px}
+.bar{height:12px;background:#eef0f3;border-radius:99px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .4s}
+.unit{background:var(--c);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:28px;display:flex;justify-content:space-between;align-items:center}
+.unit small{opacity:.85}.unit h2{font-size:20px;margin-top:2px}
+.ubtn{color:#fff;opacity:.85;padding:6px}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dot{width:68px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 70%,#000);transition:transform .1s}
+.dot:not(.lock):active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.dot svg{width:28px;height:28px}
+.dot.lock{background:#e5e7eb;color:#9ca3af;box-shadow:0 6px 0 #cbd0d6;cursor:default}
+.dot.max{background:#eab308;box-shadow:0 6px 0 #a16207}
+.lbl{font-size:13px;font-weight:600;color:#374151;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lv{display:flex;gap:3px}.lv i{width:7px;height:7px;border-radius:50%;background:#e5e7eb}.lv i.on{background:#eab308}
+.panel{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.panel pre{margin:0}
+.ph{display:flex;gap:12px;align-items:flex-start}
+.ph>svg{width:36px;height:36px;padding:8px;border-radius:10px;background:#f0fdf4;color:var(--g)}
+.ph>div{flex:1}
+.ph h3{font-size:17px}.ph p,.ph small{display:block;font-size:13px;color:var(--m);margin-top:2px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>select,.row>.field{flex:1;min-width:0}
+.field,select{padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:15px;color:var(--t);background:#fff;width:100%}
+textarea.field{resize:vertical;font-family:var(--mono);font-size:14px}
+.sbtn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;font-size:14px;background:#fff;white-space:nowrap;cursor:pointer}
+.sbtn svg{width:16px;height:16px}
+.sbtn.g{background:var(--g);border-color:var(--g);color:#fff}
+.sbtn.b{background:#2563eb;border-color:#2563eb;color:#fff}
+.sbtn:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--m);line-height:1.5}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
+.ni{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.ni div{flex:1;min-width:0}.ni small{color:var(--m);font-size:12px}
+.ni p{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson{display:flex;flex-direction:column;flex:1}
+.lt{display:flex;align-items:center;gap:14px;padding:16px}
+.mtag{font-size:13px;font-weight:700;color:#7c3aed;white-space:nowrap}
+.qa{flex:1;padding:8px 20px 24px}
+.tag{color:var(--m);font-size:13px;font-weight:700;margin-bottom:6px}
+.qa h3{font-size:21px;line-height:1.45;margin-bottom:16px}
+.blank{display:inline-block;min-width:56px;border-bottom:2px solid #38bdf8;color:#38bdf8;text-align:center}
+.hint{display:inline-flex;align-items:center;gap:5px;color:#ca8a04;font-weight:700;font-size:14px;margin-bottom:12px}
+.hint svg{width:16px;height:16px}
+.hintx{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;font-size:16px;white-space:pre-wrap}
+.opt kbd{font:600 12px Pretendard,sans-serif;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--m)}
+.opt.on{border-color:#38bdf8;background:#f0f9ff}
+.opt.ok{border-color:var(--g);background:#f0fdf4}
+.opt.no{border-color:var(--r);background:#fef2f2}
+.mono span{font-family:var(--mono)}
+.inp{font:16px var(--mono);padding:14px}
+.inp:disabled{background:#f9fafb}
+.ans{min-height:120px;border-bottom:2px solid var(--line);padding:8px 0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.pool{display:flex;flex-direction:column;gap:8px}
+.tile{text-align:left;padding:10px 14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;font:14px var(--mono);white-space:pre;background:#fff}
+.tile.gone{background:#eef0f3;border-color:#eef0f3;color:transparent;cursor:default}
+.foot{border-top:1px solid var(--line);padding:16px 20px}
+.foot.good{background:#dcfce7;border-color:#bbf7d0}.foot.bad{background:#fee2e2;border-color:#fecaca}
+.foot p{font-size:15px;line-height:1.55;margin-bottom:8px}
+.foot pre{background:#fff;color:var(--t);border:1.5px solid #fecaca;padding:10px 12px;margin:4px 0 8px}
+.fbh{display:flex;align-items:center;gap:8px;font-size:19px;margin-bottom:8px}
+.good .fbh{color:var(--gd)}.bad .fbh{color:#b91c1c}
+#more{font-size:15px;line-height:1.6;white-space:pre-wrap;margin-bottom:6px}
+.fbb{display:flex;gap:10px;margin-top:10px}
+.btn{width:100%;padding:14px;border-radius:14px;background:var(--g);color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 0 var(--gd)}
+.btn:disabled{background:#e5e7eb;color:#9ca3af;box-shadow:0 4px 0 #d1d5db;cursor:default}
+.btn.ghost{background:#fff;color:var(--t);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.bad .btn:not(.ghost){background:var(--r);box-shadow:0 4px 0 #991b1b}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;text-align:center}
+.sub{color:var(--m)}
+.spin{width:44px;height:44px;border:4px solid #e5e7eb;border-top-color:var(--g);border-radius:50%;animation:s .8s linear infinite}
+.spin.sm{width:22px;height:22px;border-width:3px}
+@keyframes s{to{transform:rotate(360deg)}}
+.badge{width:88px;height:88px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center}
+.badge svg{width:44px;height:44px}.badge.bad{background:var(--r)}
+.cards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.card{border:2px solid var(--c);border-radius:14px;overflow:hidden;min-width:104px}
+.card small{display:block;background:var(--c);color:#fff;font-weight:700;font-size:12px;padding:4px}
+.card b{display:flex;align-items:center;justify-content:center;gap:4px;padding:12px;font-size:20px;color:var(--c)}
+.tres{display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px;text-align:left}
+.tres div{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600}
+.pass{background:#f0fdf4;color:var(--gd)}.fail{background:#fef2f2;color:#b91c1c}
+.edwrap{display:flex;border-radius:12px;overflow:hidden;background:#0f172a;height:300px;resize:vertical}
+.gut{margin:0;padding:14px 8px 40px 12px;color:#475569;text-align:right;overflow:hidden;background:#0b1222;border-radius:0;user-select:none;min-width:42px}
+#ed{flex:1;border:0;outline:0;resize:none;background:transparent;color:#e2e8f0;padding:14px;font:14px/1.6 var(--mono);white-space:pre;tab-size:4}
+.oh{font-size:13px;font-weight:700;color:var(--m)}
+.console{font-size:13.5px;white-space:pre-wrap;max-height:320px;overflow:auto}
+.err{color:#fca5a5}.dim{color:#64748b}
+.prev{width:100%;height:320px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.chal{border-color:#c4b5fd;background:#faf5ff}
+.chal .ph>svg{background:#ede9fe;color:#7c3aed}
+.chal .hint,.chal .link{align-self:flex-start;margin:0}
+.chal .hintx{margin:0}
+.desc{font-size:15px;line-height:1.6;white-space:pre-wrap}
+.tests{display:flex;flex-direction:column;gap:6px}
+.test{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:3px;word-break:break-all}
+.req{padding-left:20px;font-size:14px;line-height:1.7}
+.pill{background:var(--g);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.link{color:var(--m);font-size:13px;text-decoration:underline}
+.tr{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;font-size:13px}
+.tr div{display:flex;flex-direction:column;gap:3px;min-width:0;word-break:break-all}
+.tr small{color:var(--t)}
+.rvh{display:flex;gap:14px;align-items:center}
+.rvh p{font-size:15px;margin-top:3px;line-height:1.5}
+.score{width:60px;height:60px;border-radius:50%;border:4px solid var(--c);color:var(--c);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.iss{border-left:4px solid var(--c);background:#f9fafb;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5}
+.iss.ln{cursor:pointer}
+.iss .lvl{font-weight:800;color:var(--c);margin-right:6px}
+.iss p{margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.sc{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;color:var(--c)}
+.sc b{font-size:22px;color:var(--t)}.sc small{color:var(--m);font-size:12px}
+.chart{display:flex;gap:8px;height:150px;align-items:flex-end}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.col i{width:100%;max-width:34px;background:var(--g);border-radius:6px 6px 2px 2px;min-height:3px}
+.col span{font-size:11px;color:var(--m);font-weight:700}.col small{font-size:12px;color:var(--m)}
+.cp{display:flex;align-items:center;gap:10px;font-size:14px}.cp>span{width:96px;font-weight:600}.cp small{width:38px;text-align:right;color:var(--m)}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bd{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;color:#d1d5db}
+.bd svg{width:28px;height:28px}
+.bd b{font-size:13px;color:#9ca3af}.bd small{font-size:11px;color:#9ca3af}
+.bd.on{border-color:#fde68a;background:#fefce8;color:#ca8a04}.bd.on b{color:var(--t)}.bd.on small{color:var(--m)}
+.msgs{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:240px;max-height:55vh;padding:4px 0}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.6;word-break:break-word}
+.msg.u{align-self:flex-end;background:var(--g);color:#fff;white-space:pre-wrap;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:#f3f4f6;border-bottom-left-radius:4px}
+.msg pre{margin:8px 0;font-size:13px}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.ex .chip{white-space:normal;text-align:left}
+.att{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--m)}
+.cin{display:flex;gap:8px}.cin textarea{flex:1;resize:none;font-family:inherit;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.box label{font-size:13px;font-weight:700;color:var(--m)}
+.box input:not([type=checkbox]),.box select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;color:var(--t);margin-top:5px}
+.box .chk{display:flex;align-items:center;gap:8px;color:var(--t);font-size:14px}
+.warn{color:#b91c1c;font-size:14px;font-weight:600}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const BASE=[
+ {id:'python',name:'파이썬',color:'#2563eb',topics:['print와 변수','자료형과 연산','입력 input','조건문 if','반복문 for','반복문 while','리스트','함수','딕셔너리','클래스 기초']},
+ {id:'html',name:'HTML·CSS',color:'#ea580c',topics:['HTML 문서 구조','제목과 문단','링크와 이미지','목록','표','입력 폼','CSS 선택자','색과 글꼴','박스 모델','flex 레이아웃']},
+ {id:'js',name:'자바스크립트',color:'#ca8a04',topics:['변수 let과 const','자료형과 연산','조건문','반복문','함수','배열','객체','DOM 요소 선택','이벤트 처리','배열 메서드']},
+ {id:'unity',name:'유니티 C#',color:'#475569',topics:['C# 변수와 자료형','Start와 Update','Transform 이동','키보드 입력','Rigidbody 물리','충돌 감지','프리팹과 Instantiate','UI 텍스트','코루틴','씬 전환']}
+];
+const PAL=['#7c3aed','#0891b2','#db2777','#059669','#9333ea','#0d9488'];
+const LV=['입문','기본','응용'];
+const RUN={python:'py',js:'js',html:'html'};
+const STARTER={
+ python:'print("Hello, World!")',
+ js:'console.log("Hello, World!");',
+ html:'<h1>안녕하세요</h1>\n<p>여기에 HTML을 작성하세요.</p>\n\n<style>\n  h1 { color: #2563eb; }\n</style>',
+ unity:'using UnityEngine;\n\npublic class Player : MonoBehaviour\n{\n    public float speed = 5f;\n\n    void Update()\n    {\n        \n    }\n}'
+};
+const MODELS=[['claude-haiku-5-5','Haiku 5.5 (빠름, 저렴)'],['claude-sonnet-5-5','Sonnet 5.5 (균형)'],['claude-opus-5-5','Opus 5.5 (고품질)']];
+const TL={mc:'알맞은 답 고르기',fill:'빈칸 채우기',input:'직접 입력하기',order:'코드 순서 맞추기'};
+const PRAISE=['정답','좋아요','완벽해요','훌륭해요'];
+const EX=['for문과 while문은 언제 다르게 쓰나요?','지금까지 배운 내용으로 퀴즈 3개 내 주세요','에러 메시지를 읽는 방법을 알려 주세요','변수 이름을 짓는 규칙이 있나요?'];
+const MAXH=5,REGEN=20*60e3,KEY='codelingo';
+const I={
+ heart:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ flame:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3 0-3-1-5.5.5-9z"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
+ code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+ trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 14v4M8 21h8"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 12 20 4l-6 16-3-7z"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ mark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
+};
+
+/* ---------- 상태 ---------- */
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,400)};
+let S=Object.assign({key:'',model:MODELS[0][0],xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),course:'python',prog:{},log:{},goal:30,sound:true,custom:[],notes:[],chat:[],chal:null},load());
+S.stat=Object.assign({lessons:0,ok:0,ng:0,perfect:0,ch:0,fixed:0},S.stat);
+S.code=Object.assign({lang:'python',src:{},stdin:'',lv:0},S.code);
+if(S.day){if(S.day.d)S.log[S.day.d]=(S.log[S.day.d]||0)+S.day.xp;delete S.day}
+let tab='learn',L=null,C=S.chal,lastBegin=null,lastRun=null,FIX='',chatBusy=false,nOpen=0,AC;
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
+const streak=()=>[today(),today(-1)].includes(S.lastDay)?S.streak:0;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const courses=()=>[...BASE,...S.custom];
+const course=id=>courses().find(c=>c.id===id)||BASE[0];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const norm=s=>String(s).trim().replace(/\s+/g,' ').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/;$/,'');
+const clean=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.trimEnd()).join('\n').trim();
+const heartWait=()=>Math.max(1,Math.ceil((REGEN-(Date.now()-S.heartTime))/60000));
+const opts=(sel)=>courses().map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${h(c.name)}</option>`).join('');
+const lvOpts=(sel=0)=>LV.map((v,i)=>`<option value="${i}" ${i===sel?'selected':''}>${v}</option>`).join('');
+const hintHTML=t=>t?`<button class="hint" id="hb" onclick="showHint()">${I.bulb}힌트 보기</button><p class="hintx" id="hx" hidden>${h(t)}</p>`:'';
+function showHint(){$('hx').hidden=false;$('hb').remove()}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
+function syncHearts(){
+ if(S.hearts>=MAXH)return;
+ const n=Math.floor((Date.now()-S.heartTime)/REGEN);
+ if(n>0){S.hearts=Math.min(MAXH,S.hearts+n);S.heartTime+=n*REGEN;save()}
+}
+function addXp(n){
+ const d=today();S.xp+=n;S.log[d]=(S.log[d]||0)+n;
+ const ks=Object.keys(S.log).sort();if(ks.length>40)delete S.log[ks[0]];
+ if(S.lastDay!==d){S.streak=S.lastDay===today(-1)?S.streak+1:1;S.lastDay=d}
+ S.best=Math.max(S.best,S.streak);save();
+}
+function tone(ok){
+ if(!S.sound)return;
+ try{AC=AC||new AudioContext();const t=AC.currentTime;
+  (ok?[523,784]:[220,175]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.1;o.type=ok?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,s);g.gain.exponentialRampToValueAtTime(.001,s+.18);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.2)});
+ }catch(e){}
+}
+
+/* ---------- Claude API ---------- */
+async function ask(msgs,max=2000,system){
+ if(!S.key)throw new Error('설정에서 API 키를 먼저 입력하세요.');
+ const body={model:S.model,max_tokens:max,messages:typeof msgs==='string'?[{role:'user',content:msgs}]:msgs};
+ if(system)body.system=system;
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':S.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+ const j=await r.json();
+ if(!r.ok)throw new Error(j.error?.message||'요청 실패 '+r.status);
+ return j.content.map(b=>b.text||'').join('');
+}
+async function askJSON(p,max){
+ const t=await ask(p,max);
+ try{return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){throw new Error('AI 응답을 읽지 못했습니다. 다시 시도해 주세요.')}
+}
+
+/* ---------- 화면 틀 ---------- */
+const topHTML=()=>`<header class="top"><b class="logo">${I.code}코드링고</b><span class="st fl" title="연속 학습">${I.flame}${streak()}</span><span class="st xp" title="XP">${I.bolt}${S.xp}</span><span class="st ht" title="하트">${I.heart}${S.hearts}</span><button class="icon" onclick="settings()">${I.gear}</button></header>`;
+function shell(html){
+ L=null;syncHearts();
+ const T=[['learn','학습',I.home],['practice','연습',I.target],['code','코딩',I.code],['tutor','튜터',I.chat],['stats','기록',I.chart]];
+ app.innerHTML=`${topHTML()}<main class="main">${html}</main><nav class="nav">${T.map(([k,n,ic])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ic}<span>${n}</span></button>`).join('')}</nav>`;
+}
+function refreshTop(){const t=document.querySelector('.top');if(t)t.outerHTML=topHTML()}
+function go(t){tab=t;({learn,practice,code:codeTab,tutor,stats})[t]();scrollTo(0,0)}
+function home(){go(tab)}
+
+/* ---------- 학습 탭 ---------- */
+function learn(){
+ const c=course(S.course),p=S.prog[c.id]||{},done=c.topics.filter((_,i)=>p[i]).length,tx=S.log[today()]||0;
+ shell(`<div class="chips">${courses().map(x=>`<button class="chip ${x.id===c.id?'on':''}" style="--c:${x.color}" onclick="setCourse('${x.id}')">${h(x.name)}</button>`).join('')}<button class="chip add" onclick="addCourse()">${I.plus}과정 추가</button></div>
+ <section class="goal"><div><b>오늘의 목표</b><span>${tx} / ${S.goal} XP</span></div><div class="bar"><i style="width:${Math.min(100,tx/S.goal*100)}%"></i></div>${S.hearts<MAXH?`<p class="note">다음 하트까지 약 ${heartWait()}분</p>`:''}</section>
+ <div class="unit" style="--c:${c.color}"><div><small>${h(c.name)} 과정</small><h2>${done} / ${c.topics.length} 주제 완료</h2></div>${c.custom?`<button class="ubtn" title="과정 삭제" onclick="delCourse('${c.id}')">${I.trash}</button>`:''}</div>
+ <div class="path">${c.topics.map((t,i)=>{
+  const lv=p[i]||0,open=i===0||(p[i-1]||0)>0||lv>0,cls=!open?'lock':lv>=3?'max':lv?'done':'cur';
+  return `<div class="node" style="transform:translateX(${Math.round(Math.sin(i*.9)*70)}px)">
+  <button class="dot ${cls}" style="--c:${c.color}" ${open?`onclick="nodeMenu(${i})"`:''}>${!open?I.lock:lv>=3?I.star:lv?I.check:I.code}</button>
+  <div class="lbl">${h(t)}${lv?`<span class="lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(3-lv)}</span>`:''}</div></div>`}).join('')}</div>`);
+}
+function setCourse(id){S.course=id;save();learn()}
+function nodeMenu(i){
+ const c=course(S.course),lv=(S.prog[c.id]||{})[i]||0;
+ modal(`<small class="note">${h(c.name)} · ${i+1}번째 주제</small><h3>${h(c.topics[i])}</h3><p class="note">레벨 ${lv}/3 · 다음 레슨 난이도: ${LV[Math.min(lv,2)]}</p>
+ <button class="btn" onclick="closeModal();start(${i})">레슨 시작</button>
+ <button class="btn ghost" onclick="topicChallenge(${i})">이 주제로 코딩 과제</button>
+ <button class="btn ghost" onclick="topicTutor(${i})">튜터에게 설명 듣기</button>`);
+}
+function start(i){const c=course(S.course);begin({mode:'lesson',ci:c.id,ti:i,topic:c.topics[i],lv:Math.min((S.prog[c.id]||{})[i]||0,2)})}
+function topicChallenge(i){const c=course(S.course);closeModal();S.code.lang=c.id;tab='code';codeTab();$('ct').value=c.topics[i];getChallenge()}
+function topicTutor(i){const c=course(S.course);closeModal();tab='tutor';tutor();sendChat(`"${c.topics[i]}"을(를) 처음 배우는 사람에게 핵심만 예시 코드와 함께 설명해 주세요.`)}
+function addCourse(){
+ modal(`<h3>과정 추가</h3><p class="note">배우고 싶은 언어나 분야를 입력하면 Claude가 주제 10개짜리 학습 경로를 만듭니다.</p>
+ <label>과정 이름<input id="nc" placeholder="예: SQL, C언어, 아두이노, 자바"></label>
+ <div class="fbb"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" id="ncb" onclick="makeCourse()">만들기</button></div>`);
+}
+async function makeCourse(){
+ const n=$('nc').value.trim(),b=$('ncb');if(!n)return;
+ b.disabled=true;b.textContent='만드는 중...';
+ try{
+  const j=await askJSON(`"${n}"을(를) 처음 배우는 사람을 위한 학습 경로 주제 10개를 쉬운 것부터 순서대로 만든다. 각 주제는 한국어 15자 이내로 짧게 쓴다. JSON만 출력: {"topics":["",""]}`,800);
+  if(!Array.isArray(j.topics)||!j.topics.length)throw new Error('주제를 받지 못했습니다.');
+  const id='c'+Date.now();
+  S.custom.push({id,name:n,color:PAL[S.custom.length%PAL.length],topics:j.topics.slice(0,12).map(String),custom:1});
+  S.course=id;save();closeModal();go('learn');
+ }catch(e){toast(e.message);b.disabled=false;b.textContent='만들기'}
+}
+function delCourse(id){
+ if(!confirm('이 과정과 진도를 삭제할까요?'))return;
+ S.custom=S.custom.filter(c=>c.id!==id);delete S.prog[id];S.course='python';
+ if(S.code.lang===id)S.code.lang='python';
+ save();learn();
+}
+
+/* ---------- 연습 탭 ---------- */
+function practice(){
+ shell(`<section class="panel"><div class="ph">${I.target}<div><h3>원하는 주제 학습</h3><p>배우고 싶은 내용을 직접 입력하면 그 주제로 레슨을 만듭니다.</p></div></div>
+ <div class="row"><select id="pc">${opts(S.course)}</select><select id="pd">${lvOpts()}</select></div>
+ <input id="pt" class="field" placeholder="예: 리스트 슬라이싱, 구구단 출력, 버튼 클릭 이벤트">
+ <button class="btn" onclick="customLesson()">레슨 시작</button></section>
+ <section class="panel"><div class="ph">${I.mark}<div><h3>오답 복습</h3><p>틀린 문제가 자동으로 모입니다. 복습에서 맞히면 목록에서 빠지고, 복습을 마치면 하트 1개가 채워집니다.</p></div></div>
+ <p><b>${S.notes.length}</b>개의 오답이 저장되어 있습니다.</p>
+ <button class="btn" ${S.notes.length?'':'disabled'} onclick="begin({mode:'review',topic:'오답 복습'})">복습 시작</button>
+ ${S.notes.length?`<details ${nOpen?'open':''}><summary>오답 목록 보기</summary>${S.notes.slice().reverse().map(n=>`<div class="ni"><div><small>${h(n.cn)} · ${h(n.tp)}</small><p>${h(n.q.q)}</p></div><button class="icon" onclick="delNote('${n.id}')">${I.trash}</button></div>`).join('')}</details>`:''}</section>
+ <section class="panel"><div class="ph">${I.trophy}<div><h3>실력 테스트</h3><p>과정 전체 범위에서 12문제를 풉니다. 하트가 줄지 않고, 주제별 문제를 모두 맞히면 학습 경로에서 그 주제가 완료로 표시됩니다.</p></div></div>
+ <select id="tc">${opts(S.course)}</select>
+ <button class="btn" onclick="begin({mode:'test',ci:$('tc').value,topic:'실력 테스트'})">테스트 시작</button></section>`);
+ nOpen=0;
+}
+function customLesson(){
+ const t=$('pt').value.trim();
+ if(!t)return toast('배우고 싶은 주제를 입력하세요.');
+ begin({mode:'custom',ci:$('pc').value,topic:t,lv:+$('pd').value});
+}
+function delNote(id){S.notes=S.notes.filter(n=>n.id!==id);nOpen=1;save();practice()}
+
+/* ---------- 레슨 엔진 ---------- */
+const RULES=`- mc: 개념이나 코드 실행 결과를 묻는 4지선다. options 4개, answer는 정답 인덱스(0부터).
+- fill: code 안에 빈칸 ___ 를 정확히 한 번 넣고, options에 빈칸 후보 4개, answer는 정답 인덱스.
+- input: 짧은 코드의 출력 결과나 빈칸 내용을 직접 입력하는 문제. answers에 정답으로 인정할 표기를 모두 넣는다. 답은 한 줄, 20자 이내.
+- order: 3~5줄짜리 완성 코드를 올바른 순서로 lines에 넣는다. 줄은 서로 달라야 하고 들여쓰기 공백은 유지한다.
+- code는 필요 없으면 빈 문자열.
+- hint는 정답을 직접 말하지 않는 한 문장, explain은 정답 이유를 2문장 이내로 쓴다.
+- 코드는 실제로 실행되는 정확한 코드여야 하고, 정답은 하나로만 정해져야 한다.
+JSON만 출력하고 다른 글은 쓰지 않는다.
+{"questions":[{"type":"mc","q":"","code":"","options":["","","",""],"answer":0,"hint":"","explain":""},{"type":"fill","q":"","code":"","options":["","","",""],"answer":0,"hint":"","explain":""},{"type":"input","q":"","code":"","answers":[""],"hint":"","explain":""},{"type":"order","q":"","lines":["",""],"hint":"","explain":""}]}`;
+const genPrompt=(c,t,lv)=>`너는 듀오링고처럼 짧은 문제로 코딩을 가르치는 앱의 출제자다.
+과정: ${c.name}
+주제: ${t}
+난이도: ${LV[lv]}
+이 주제로 한국어 문제 6개를 만든다. 유형은 mc 2개, fill 1개, input 1개, order 1개, 나머지 1개는 mc나 fill로 하고 쉬운 것부터 배치한다.
+${RULES}`;
+const testPrompt=c=>`너는 코딩 실력 테스트 출제자다.
+과정: ${c.name}
+주제 목록:
+${c.topics.map((t,i)=>i+'. '+t).join('\n')}
+이 과정 전체 실력을 확인하는 한국어 문제 12개를 만든다. 주제 순서대로 고르게 출제하고, 각 문제 객체에 해당 주제 번호를 "ti"(정수)로 넣는다. 유형은 mc, fill, input을 섞고 order는 쓰지 않는다.
+${RULES}`;
+function prep(q){
+ if(!q||!TL[q.type])return false;
+ q.q=String(q.q||'');q.code=String(q.code||'');q.ti=+q.ti||0;
+ if(q.type==='order')return Array.isArray(q.lines)&&q.lines.length>1&&(q.lines=q.lines.map(String),true);
+ if(q.type==='input')return Array.isArray(q.answers)&&q.answers.length>0&&(q.answers=q.answers.map(String),true);
+ q.answer=+q.answer;
+ if(!Array.isArray(q.options)||q.options.length<2||!(q.answer>=0&&q.answer<q.options.length))return false;
+ const o=shuffle(q.options.map((t,k)=>({t:String(t),k})));
+ q.answer=o.findIndex(x=>x.k===q.answer);q.options=o.map(x=>x.t);
+ return true;
+}
+const hm=()=>L&&(L.mode==='lesson'||L.mode==='custom');
+async function begin(o){
+ syncHearts();lastBegin=o;
+ if(o.mode!=='review'&&!S.key)return settings('먼저 API 키를 입력하세요.');
+ if((o.mode==='lesson'||o.mode==='custom')&&S.hearts<=0)return toast(`하트가 없습니다. 오답 복습을 하거나 약 ${heartWait()}분 뒤에 다시 하세요.`);
+ L={...o,q:[],i:0,ok:0,wrong:0,res:[]};
+ if(o.mode==='review'){
+  L.q=shuffle(S.notes).slice(0,8).map(n=>({...n.q,_nid:n.id,_tp:n.tp,_cn:n.cn}));
+  if(!L.q.length)return home();
+  L.total=L.q.length;return question();
+ }
+ const c=course(o.ci),test=o.mode==='test';
+ app.innerHTML=`<div class="center"><div class="spin"></div><p class="sub">${h(test?c.name+' 실력 테스트':o.topic)} 문제를 만드는 중</p></div>`;
+ try{
+  const j=await askJSON(test?testPrompt(c):genPrompt(c,o.topic,o.lv),test?8000:4000);
+  L.q=(j.questions||[]).filter(prep);
+  if(!L.q.length)throw new Error('받은 문제 형식이 올바르지 않습니다.');
+  if(test)L.q.forEach(q=>q._tp=c.topics[q.ti]||'');
+  L.total=L.q.length;question();
+ }catch(e){
+  app.innerHTML=`<div class="center"><h2>문제를 만들지 못했습니다</h2><p class="sub">${h(e.message)}</p>
+  <div class="fbb" style="width:100%;max-width:360px"><button class="btn ghost" onclick="home()">돌아가기</button><button class="btn" onclick="begin(lastBegin)">다시 시도</button></div></div>`;
+ }
+}
+function question(){
+ const q=L.q[L.i],t=q.type;L.sel=null;L.done=false;
+ if(t==='order'){
+  L.pick=[];let p,n=0;
+  do p=shuffle(q.lines.map((_,k)=>k));while(n++<10&&p.every((v,k)=>q.lines[v]===q.lines[k]));
+  L.pool=p;
+ }
+ const code=q.code?`<pre>${t==='fill'?h(q.code).split('___').join('<span class="blank">___</span>'):h(q.code)}</pre>`:'';
+ const body=t==='order'?'<div class="ans" id="ans"></div><div class="pool" id="pool"></div>'
+  :t==='input'?`<input class="field inp" id="ia" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 입력하세요" oninput="$('chk').disabled=!this.value.trim()">`
+  :`<div class="opts">${q.options.map((o,k)=>`<button class="opt ${t==='fill'?'mono':''}" onclick="pick(${k})"><kbd>${k+1}</kbd><span>${h(o)}</span></button>`).join('')}</div>`;
+ const pct=Math.min(100,(L.mode==='test'?L.i:L.ok)/L.total*100);
+ app.innerHTML=`<div class="lesson">
+ <div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div>${hm()?`<span class="st ht">${I.heart}${S.hearts}</span>`:`<span class="mtag">${L.mode==='test'?`${L.i+1} / ${L.total}`:'오답 복습'}</span>`}</div>
+ <div class="qa"><p class="tag">${q._r?'다시 도전 · ':''}${q._tp?h(q._tp)+' · ':''}${TL[t]}</p><h3>${h(q.q)}</h3>${code}${hintHTML(q.hint)}${body}</div>
+ <footer class="foot" id="foot"><button class="btn" id="chk" disabled onclick="check()">확인</button></footer></div>`;
+ if(t==='order')renderOrder();
+ if(t==='input')$('ia').focus();
+}
+function pick(k){
+ if(L.done)return;
+ const q=L.q[L.i];L.sel=k;
+ document.querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('on',j===k));
+ document.querySelectorAll('.blank').forEach(b=>b.textContent=q.options[k]);
+ $('chk').disabled=false;
+}
+function renderOrder(){
+ const q=L.q[L.i];
+ $('ans').innerHTML=L.pick.map((v,k)=>`<button class="tile" onclick="unpick(${k})">${h(q.lines[v])}</button>`).join('');
+ $('pool').innerHTML=L.pool.map(v=>`<button class="tile ${L.pick.includes(v)?'gone':''}" onclick="put(${v})">${h(q.lines[v])}</button>`).join('');
+ $('chk').disabled=L.pick.length!==q.lines.length;
+}
+function put(v){if(!L.done&&!L.pick.includes(v)){L.pick.push(v);renderOrder()}}
+function unpick(k){if(!L.done){L.pick.splice(k,1);renderOrder()}}
+function addNote(q){
+ const k=q.q+'|'+q.code;
+ if(S.notes.some(n=>n.q.q+'|'+n.q.code===k))return;
+ const {_r,_nid,_tp,_cn,...c}=q;
+ S.notes.push({id:uid(),cn:course(L.ci).name,tp:_tp||L.topic,q:c});
+ if(S.notes.length>100)S.notes.shift();
+}
+function check(){
+ const q=L.q[L.i],chk=$('chk');
+ if(L.done||!chk||chk.disabled)return;
+ L.done=true;
+ const t=q.type,ia=$('ia');
+ const ok=t==='order'?L.pick.every((v,k)=>q.lines[v]===q.lines[k]):t==='input'?q.answers.some(a=>norm(a)===norm(ia.value)):L.sel===q.answer;
+ L.right=t==='order'?q.lines.join('\n'):t==='input'?q.answers[0]:q.options[q.answer];
+ L.mine=t==='order'?L.pick.map(v=>q.lines[v]).join('\n'):t==='input'?ia.value:q.options[L.sel];
+ if(ia)ia.disabled=true;
+ tone(ok);S.stat[ok?'ok':'ng']++;
+ if(L.mode==='test')L.res.push({ti:q.ti,ok});
+ if(ok){L.ok++;if(L.mode==='review'&&!q._r){S.notes=S.notes.filter(n=>n.id!==q._nid);S.stat.fixed++}}
+ else{
+  L.wrong++;
+  if(hm()){if(S.hearts>=MAXH)S.heartTime=Date.now();S.hearts--}
+  if(L.mode!=='review')addNote(q);
+  if(L.mode!=='test'&&!q._r)L.q.push({...q,_r:1});
+ }
+ save();
+ if(t==='mc'||t==='fill')document.querySelectorAll('.opt').forEach((b,j)=>{if(j===q.answer)b.classList.add('ok');else if(j===L.sel)b.classList.add('no')});
+ document.querySelector('.lt .bar i').style.width=Math.min(100,(L.mode==='test'?L.i+1:L.ok)/L.total*100)+'%';
+ const ht=document.querySelector('.lt .ht');if(ht)ht.innerHTML=I.heart+S.hearts;
+ const f=$('foot');f.className='foot '+(ok?'good':'bad');
+ f.innerHTML=`<div class="fbh">${ok?I.check:I.x}<b>${ok?PRAISE[Math.random()*PRAISE.length|0]:'오답'}</b></div>
+ ${ok?'':`<p><b>정답</b></p><pre>${h(L.right)}</pre>`}${q.explain?`<p>${h(q.explain)}</p>`:''}<div id="more"></div>
+ <div class="fbb"><button class="btn ghost" id="mb" onclick="more()">AI에게 더 묻기</button><button class="btn" onclick="next()">계속</button></div>`;
+}
+async function more(){
+ const q=L.q[L.i],m=$('more'),b=$('mb');
+ b.disabled=true;m.textContent='설명을 불러오는 중...';
+ try{
+  m.textContent=(await ask(`코딩 학습자가 아래 문제를 풀었다. 정답의 이유와, 학습자의 답이 틀렸다면 어디서 헷갈렸는지를 한국어 4~5문장으로 쉽게 설명해라. 마크다운 기호 없이 평문으로 쓴다.
+과정: ${q._cn||course(L.ci).name} / 주제: ${q._tp||L.topic}
+문제: ${q.q}
+코드: ${q.code||'없음'}
+${q.options?'보기: '+q.options.join(' | '):''}
+학습자 답: ${L.mine}
+정답: ${L.right}`,800)).trim();
+ }catch(e){m.textContent='오류: '+e.message;b.disabled=false}
+}
+function next(){
+ if(hm()&&S.hearts<=0)return end(false);
+ L.i++;L.i<L.q.length?question():end(true);
+}
+function end(win){
+ if(!win){
+  app.innerHTML=`<div class="center"><div class="badge bad">${I.heart}</div><h2>하트를 모두 사용</h2><p class="sub">오답 복습을 마치면 하트 1개가 채워지고, 20분마다 1개씩 다시 채워집니다.</p></div><footer class="foot"><button class="btn" onclick="home()">돌아가기</button></footer>`;
+  return;
+ }
+ const m=L.mode,perfect=!L.wrong;
+ let xp=10+(perfect?5:0),sub=L.topic,extra='',acc=Math.round(L.total/(L.total+L.wrong)*100);
+ if(m==='lesson'||m==='custom'){S.stat.lessons++;if(perfect)S.stat.perfect++}
+ if(m==='lesson'){const p=S.prog[L.ci]||(S.prog[L.ci]={});p[L.ti]=Math.min(3,(p[L.ti]||0)+1);sub+=` · 레벨 ${p[L.ti]}/3`}
+ if(m==='review'){xp=5;if(S.hearts<MAXH){S.hearts++;sub='하트 1개 회복'}else sub='오답 복습 완료'}
+ if(m==='test'){
+  const c=course(L.ci),by={},p=S.prog[c.id]||(S.prog[c.id]={});
+  L.res.forEach(r=>(by[r.ti]=by[r.ti]||[]).push(r.ok));
+  Object.entries(by).forEach(([ti,a])=>{if(a.every(Boolean)&&c.topics[ti]&&!p[ti])p[ti]=1});
+  const sc=L.res.filter(r=>r.ok).length;
+  xp=sc*2;acc=Math.round(sc/L.res.length*100);sub=`${L.res.length}문제 중 ${sc}개 정답`;
+  extra=`<div class="tres">${c.topics.map((t,i)=>by[i]?`<div class="${by[i].every(Boolean)?'pass':'fail'}">${by[i].every(Boolean)?I.check:I.x}<span>${h(t)}</span></div>`:'').join('')}</div><p class="note">모두 맞힌 주제는 학습 경로에서 완료로 표시됩니다.</p>`;
+ }
+ addXp(xp);
+ app.innerHTML=`<div class="center"><div class="badge">${I.check}</div><h2>${{lesson:'레슨 완료',custom:'레슨 완료',review:'복습 완료',test:'테스트 완료'}[m]}</h2><p class="sub">${h(sub)}</p>
+ <div class="cards"><div class="card" style="--c:#ca8a04"><small>획득 XP</small><b>${I.bolt}${xp}</b></div>
+ <div class="card" style="--c:#16a34a"><small>정확도</small><b>${acc}%</b></div>
+ <div class="card" style="--c:#ea580c"><small>연속 학습</small><b>${I.flame}${S.streak}일</b></div></div>${extra}</div>
+ <footer class="foot"><button class="btn" onclick="home()">계속</button></footer>`;
+}
+function quit(){if(confirm('그만둘까요? 이번 기록은 저장되지 않습니다.'))home()}
+
+/* ---------- 코드 실행기 ---------- */
+const JSW=`onmessage=e=>{const{code,stdin}=e.data,out=[],ins=stdin.split('\\n');let k=0;
+const f=(...a)=>out.push(a.map(x=>x!==null&&typeof x==='object'?JSON.stringify(x):String(x)).join(' '));
+self.console={log:f,info:f,warn:f,error:f};self.prompt=()=>k<ins.length?ins[k++]:null;self.alert=f;
+try{new Function(code)();postMessage({out:out.join('\\n')})}catch(err){postMessage({out:out.join('\\n'),err:err.name+': '+err.message})}}`;
+const PYW=`importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');const ready=loadPyodide();
+onmessage=async e=>{let py;try{py=await ready}catch(err){postMessage({lf:1,err:'파이썬 실행기를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'});return}
+const{code,stdin}=e.data,out=[],ins=stdin?stdin.split('\\n'):[];let k=0;
+py.setStdout({batched:s=>out.push(s)});py.setStderr({batched:s=>out.push(s)});py.setStdin({stdin:()=>k<ins.length?ins[k++]:undefined});
+const g=py.globals.get('dict')();
+try{await py.runPythonAsync(code,{globals:g});postMessage({out:out.join('\\n')})}
+catch(err){const a=String(err.message).trim().split('\\n'),j=a.map(x=>x.includes('<exec>')).lastIndexOf(true);
+postMessage({out:out.join('\\n'),err:a.slice(j<0?-1:j).map(x=>x.replace(/^\\s*File "<exec>", line (\\d+).*$/,'$1번 줄')).join('\\n')})}
+finally{g.destroy()}}`;
+const blob=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+let pyW=null,pyReady=false,pyQ=Promise.resolve();
+function runJs(code,stdin){
+ return new Promise(res=>{
+  const w=new Worker(blob(JSW)),t=setTimeout(()=>{w.terminate();res({err:'시간 초과: 3초 안에 끝나지 않았습니다. 무한 반복이 있는지 확인하세요.'})},3000);
+  w.onmessage=e=>{clearTimeout(t);w.terminate();res(e.data)};
+  w.onerror=e=>{e.preventDefault();clearTimeout(t);w.terminate();res({err:e.message||'실행 오류'})};
+  w.postMessage({code,stdin});
+ });
+}
+function runPy(code,stdin){
+ return pyQ=pyQ.then(()=>new Promise(res=>{
+  if(!pyW){pyW=new Worker(blob(PYW));pyReady=false}
+  const w=pyW,kill=()=>{w.terminate();pyW=null;pyReady=false};
+  const t=setTimeout(()=>{const r=pyReady;kill();res({err:r?'시간 초과: 8초 안에 끝나지 않았습니다. 무한 반복이 있는지 확인하세요.':'파이썬 실행기를 불러오는 데 너무 오래 걸립니다.'})},pyReady?8000:90000);
+  w.onmessage=e=>{clearTimeout(t);if(e.data.lf)kill();else pyReady=true;res(e.data)};
+  w.onerror=e=>{e.preventDefault();clearTimeout(t);kill();res({err:'파이썬 실행기를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'})};
+  w.postMessage({code,stdin});
+ }));
+}
+const exec=(lang,code,stdin)=>RUN[lang]==='py'?runPy(code,stdin):runJs(code,stdin);
+const paint=html=>{const o=$('out');if(o)o.innerHTML=html};
+
+/* ---------- 코딩 탭 ---------- */
+function codeTab(){
+ if(!courses().some(c=>c.id===S.code.lang))S.code.lang='python';
+ const lang=S.code.lang,run=RUN[lang],src=S.code.src[lang]??STARTER[lang]??'',tested=C&&C.lang===lang&&C.tests;
+ shell(`<section class="panel"><div class="ph">${I.code}<div><h3>코드 연습장</h3><p>${run==='html'?'HTML은 바로 미리보기로 확인합니다.':run?'브라우저에서 바로 실행됩니다. Ctrl+Enter로도 실행할 수 있습니다.':'이 언어는 브라우저에서 실행할 수 없어 AI 코드 검증으로 확인합니다.'}</p></div></div>
+ <div class="row"><select id="cl" onchange="setLang(this.value)">${courses().map(x=>`<option value="${x.id}" ${x.id===lang?'selected':''}>${h(x.name)}${RUN[x.id]?'':' (AI 검증)'}</option>`).join('')}</select><select id="cd">${lvOpts(S.code.lv)}</select></div>
+ <div class="row"><input id="ct" class="field" placeholder="과제 주제 (비우면 배운 주제 중에서)"><button class="sbtn b" id="cg" onclick="getChallenge()">${I.trophy}과제 받기</button></div></section>
+ <div id="chal">${chalHTML()}</div>
+ <section class="panel">
+ <div class="edwrap"><pre class="gut" id="gut"></pre><textarea id="ed" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off">${h(src)}</textarea></div>
+ ${run&&run!=='html'?`<textarea id="sin" class="field" rows="2" placeholder="입력값: ${run==='py'?'input()':'prompt()'}에 한 줄씩 차례로 들어갑니다">${h(S.code.stdin)}</textarea>`:''}
+ <div class="row">${run?`<button class="sbtn g" onclick="runCode()">${I.play}${run==='html'?'미리보기':'실행'}</button>`:''}${tested?`<button class="sbtn g" onclick="runTests()">${I.check}테스트 실행</button>`:''}<button class="sbtn b" id="rv" onclick="reviewCode()">${I.check}AI 코드 검증</button><button class="sbtn" onclick="resetCode()">초기화</button></div>
+ </section><div id="out"></div>`);
+ edInit();
+ if(run==='py'&&!pyW)runPy('','');
+}
+function edInit(){
+ const e=$('ed'),g=$('gut'),si=$('sin');
+ const up=()=>{g.textContent=Array.from({length:e.value.split('\n').length},(_,i)=>i+1).join('\n')};
+ up();
+ e.oninput=()=>{up();lastRun=null;S.code.src[S.code.lang]=e.value;saveSoon()};
+ e.onscroll=()=>{g.scrollTop=e.scrollTop};
+ e.onkeydown=ev=>{
+  const s=e.selectionStart;
+  if(ev.key==='Tab'){ev.preventDefault();e.setRangeText('    ',s,e.selectionEnd,'end');e.oninput()}
+  else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();RUN[S.code.lang]?runCode():reviewCode()}
+  else if(ev.key==='Enter'&&!ev.shiftKey){
+   ev.preventDefault();
+   const line=e.value.slice(0,s).split('\n').pop(),ind=line.match(/^\s*/)[0]+(/[:{]\s*$/.test(line)?'    ':'');
+   e.setRangeText('\n'+ind,s,e.selectionEnd,'end');e.oninput();
+  }
+ };
+ if(si)si.oninput=()=>{S.code.stdin=si.value;lastRun=null;saveSoon()};
+}
+function setLang(v){S.code.lang=v;lastRun=null;save();codeTab()}
+function resetCode(){
+ if(!confirm('에디터 코드를 처음 상태로 되돌릴까요?'))return;
+ const l=S.code.lang;S.code.src[l]=C&&C.lang===l?C.starter:STARTER[l]||'';save();codeTab();
+}
+function selLine(n){
+ const e=$('ed'),a=e.value.split('\n');let s=0;
+ for(let i=0;i<n-1&&i<a.length;i++)s+=a[i].length+1;
+ e.focus();e.setSelectionRange(s,s+(a[n-1]||'').length);
+ e.scrollTop=Math.max(0,(n-4)*22.4);
+}
+function chalHTML(){
+ if(!C||C.lang!==S.code.lang)return '';
+ return `<section class="panel chal"><div class="ph">${I.trophy}<div><small>코딩 과제 · ${h(C.topic)}</small><h3>${h(C.title)}</h3></div>${C.passed?'<span class="pill">통과</span>':''}</div>
+ <p class="desc">${h(C.desc)}</p>
+ ${C.tests?`<div class="oh">테스트</div><div class="tests">${C.tests.map(t=>`<div class="test"><code>${h(t.code)}</code><span>기대 출력: <code>${h(t.expected)}</code></span></div>`).join('')}</div>`
+ :`<div class="oh">요구사항</div><ul class="req">${C.req.map(r=>`<li>${h(r)}</li>`).join('')}</ul><p class="note">AI 코드 검증으로 채점합니다. 요구사항을 모두 채우고 70점 이상이면 통과입니다.</p>`}
+ ${hintHTML(C.hint)}<button class="link" onclick="C=S.chal=null;save();codeTab()">과제 닫기</button></section>`;
+}
+async function getChallenge(){
+ const lang=S.code.lang,c=course(lang),run=RUN[lang],lv=+$('cd').value,p=S.prog[c.id]||{},b=$('cg'),cur=$('ed').value;
+ const done=c.topics.map((_,i)=>i).filter(i=>p[i]);
+ const topic=$('ct').value.trim()||c.topics[done.length?done[Math.random()*done.length|0]:0];
+ if(cur.trim()&&cur!==(STARTER[lang]||'')&&!(C&&C.lang===lang&&cur===C.starter)&&!confirm('에디터의 코드를 새 과제의 시작 코드로 바꿉니다. 계속할까요?'))return;
+ const tested=run==='py'||run==='js';
+ S.code.lv=lv;b.disabled=true;b.textContent='만드는 중...';
+ try{
+  const j=await askJSON(`너는 코딩 과제 출제자다.
+언어: ${c.name}
+주제: ${topic}
+난이도: ${LV[lv]}
+${tested?`학습자가 함수 하나를 작성하는 짧은 한국어 과제를 하나 만든다.
+- desc에는 함수 이름, 매개변수, 반환값과 입출력 예시를 분명히 쓴다.
+- starter는 함수 이름과 매개변수만 있는 빈 틀 코드다. ${run==='py'?'본문은 pass로 둔다.':'본문은 비워 둔다.'}
+- tests는 4개이고 경계값을 하나 포함한다. code는 그 함수를 호출해 결과를 출력하는 한 줄, expected는 그 줄을 실행했을 때 나오는 정확한 출력이다.
+- ${run==='py'?'출력은 print()로 한다.':'출력은 console.log()로 하고, 배열이나 객체는 console.log(JSON.stringify(...))로 출력한다.'}
+JSON만 출력: {"title":"","desc":"","starter":"","hint":"","tests":[{"code":"","expected":""}]}`
+:`학습자가 ${run==='html'?'HTML과 CSS로 작은 화면을 만드는':'짧은 코드를 작성하는'} 한국어 과제를 하나 만든다. 실행하지 않고 코드를 읽어서 채점할 수 있어야 한다.
+- desc에는 무엇을 만들지 분명히 쓴다.
+- starter는 학습자가 이어서 쓸 시작 코드다.
+- req에는 채점 기준이 되는 요구사항 3~4개를 쓴다.
+JSON만 출력: {"title":"","desc":"","starter":"","hint":"","req":[""]}`}
+hint는 정답 코드를 직접 보여 주지 않는 한 문장이다.`,2500);
+  if(tested?!(Array.isArray(j.tests)&&j.tests.length):!(Array.isArray(j.req)&&j.req.length))throw new Error('과제 형식이 올바르지 않습니다. 다시 시도해 주세요.');
+  C=S.chal={title:String(j.title||'과제'),desc:String(j.desc||''),starter:String(j.starter||''),hint:String(j.hint||''),
+   tests:tested?j.tests.map(t=>({code:String(t.code),expected:String(t.expected)})):null,req:tested?null:j.req.map(String),lang,topic,passed:false};
+  S.code.src[lang]=C.starter;lastRun=null;save();
+  if(tab==='code')codeTab();
+ }catch(e){toast(e.message);b.disabled=false;b.innerHTML=I.trophy+'과제 받기'}
+}
+async function runCode(){
+ const lang=S.code.lang,code=$('ed').value;
+ if(RUN[lang]==='html'){
+  paint(`<section class="panel"><div class="oh">미리보기</div><iframe class="prev" sandbox="allow-scripts allow-modals" srcdoc="${h(code)}"></iframe></section>`);
+  lastRun={out:'(HTML 미리보기로 확인함)'};return;
+ }
+ paint(`<section class="panel"><div class="oh">실행 결과</div><pre class="console"><span class="dim">${RUN[lang]==='py'&&!pyReady?'파이썬 실행기를 준비하는 중입니다. 처음 한 번은 몇 초 걸립니다.':'실행 중...'}</span></pre></section>`);
+ const r=await exec(lang,code,$('sin')?.value||'');lastRun=r;
+ if(r.err&&/EOFError/.test(r.err))r.err+='\n입력값 칸에 input()에 들어갈 값을 한 줄씩 적어 주세요.';
+ paint(`<section class="panel"><div class="oh">실행 결과</div><pre class="console">${h(r.out||'')}${r.err?`<span class="err">${r.out?'\n':''}${h(r.err)}</span>`:''}${!r.out&&!r.err?'<span class="dim">(출력 없음)</span>':''}</pre></section>`);
+}
+async function runTests(){
+ if(!C||!C.tests)return;
+ const code=$('ed').value,rows=[];let pass=0;
+ paint(`<section class="panel"><div class="oh">테스트 실행 중...</div><div class="spin sm"></div></section>`);
+ for(const t of C.tests){
+  const r=await exec(S.code.lang,code+'\n'+t.code,''),e=clean(t.expected);
+  const got=r.err?r.err:clean(r.out||'').split('\n').slice(-e.split('\n').length).join('\n'),ok=!r.err&&got===e;
+  if(ok)pass++;rows.push({t,got,ok});
+ }
+ const all=pass===C.tests.length;tone(all);
+ lastRun={out:rows.map(r=>`${r.t.code} → ${r.ok?'통과':'실패 (기대: '+r.t.expected+', 실제: '+r.got+')'}`).join('\n')};
+ if(all&&!C.passed){C.passed=true;S.stat.ch++;addXp(20);refreshTop();toast('과제 통과 +20 XP')}
+ save();
+ paint(`<section class="panel"><div class="oh">테스트 결과 ${pass} / ${C.tests.length}</div>${rows.map(r=>`<div class="tr ${r.ok?'pass':'fail'}">${r.ok?I.check:I.x}<div><code>${h(r.t.code)}</code><small>기대: ${h(r.t.expected)}${r.ok?'':` · 실제: ${h(r.got)||'(출력 없음)'}`}</small></div></div>`).join('')}${all?'':'<p class="note">실패한 테스트를 확인하거나 AI 코드 검증으로 원인을 찾아보세요.</p>'}</section>`);
+ const ch=$('chal');if(ch)ch.innerHTML=chalHTML();
+}
+async function reviewCode(){
+ const lang=S.code.lang,c=course(lang),code=$('ed').value,b=$('rv'),cc=C&&C.lang===lang?C:null;
+ if(!code.trim())return toast('검증할 코드를 입력하세요.');
+ b.disabled=true;
+ paint(`<section class="panel"><div class="oh">AI가 코드를 검증하는 중...</div><div class="spin sm"></div></section>`);
+ try{
+  const j=await askJSON(`너는 친절하고 정확한 코딩 선생님이다. 아래 ${c.name} 코드를 검증한다.
+${cc?`과제: ${cc.title}\n${cc.desc}\n${cc.req?'요구사항:\n- '+cc.req.join('\n- '):''}`:''}
+${lastRun&&RUN[lang]?'브라우저에서 실제로 실행한 결과:\n'+(lastRun.out||'(출력 없음)')+(lastRun.err?'\n오류: '+lastRun.err:''):''}
+코드(앞의 숫자는 줄 번호):
+${code.split('\n').map((l,i)=>(i+1)+': '+l).join('\n')}
+
+문법 오류, 실행 중 오류 가능성, 논리 오류${cc?', 과제 요구사항 충족 여부':''}, 더 읽기 좋은 작성법을 한국어로 검사한다. 학습자 수준에 맞게 쉽게 설명한다.
+JSON만 출력: {"score":0~100 정수,"summary":"한 문장 총평","output":"예상 실행 결과 또는 화면 동작 설명","issues":[{"line":줄 번호 또는 0,"level":"오류 또는 주의 또는 개선","msg":"설명"}],"fixed":"고친 전체 코드, 고칠 것이 없으면 빈 문자열"${cc?',"pass":요구사항을 모두 충족하면 true 아니면 false':''}}`,3500);
+  const sc=Math.max(0,Math.min(100,+j.score||0)),iss=Array.isArray(j.issues)?j.issues:[];
+  const col=sc>=80?'#16a34a':sc>=50?'#ea580c':'#dc2626',lc={'오류':'#dc2626','주의':'#ea580c','개선':'#2563eb'};
+  FIX=String(j.fixed||'');
+  let award='';
+  if(cc&&!cc.tests&&j.pass===true&&sc>=70&&!cc.passed){cc.passed=true;S.stat.ch++;addXp(20);refreshTop();save();tone(true);award='<p class="pill" style="align-self:flex-start">과제 통과 +20 XP</p>';const ch=$('chal');if(ch)ch.innerHTML=chalHTML()}
+  paint(`<section class="panel"><div class="rvh"><div class="score" style="--c:${col}">${sc}</div><div><div class="oh">AI 코드 검증</div><p>${h(j.summary)}</p></div></div>${award}
+  ${j.output?`<div class="oh">예상 실행 결과</div><pre class="console">${h(j.output)}</pre>`:''}
+  ${iss.length?`<div class="oh">발견한 내용</div>${iss.map(x=>`<div class="iss ${+x.line?'ln':''}" style="--c:${lc[x.level]||'#2563eb'}" ${+x.line?`onclick="selLine(${+x.line})"`:''}><span class="lvl">${h(x.level)}</span>${+x.line?`<b>${+x.line}번 줄</b>`:''}<p>${h(x.msg)}</p></div>`).join('')}`:'<p class="note">발견한 문제가 없습니다.</p>'}
+  ${FIX&&FIX.trim()!==code.trim()?`<div class="oh">고친 코드</div><pre class="console">${h(FIX)}</pre><button class="sbtn" style="align-self:flex-start" onclick="applyFix()">에디터에 적용</button>`:''}</section>`);
+ }catch(e){paint(`<section class="panel"><p class="warn">${h(e.message)}</p></section>`)}
+ if($('rv'))$('rv').disabled=false;
+}
+function applyFix(){if(confirm('에디터 코드를 고친 코드로 바꿀까요?')){S.code.src[S.code.lang]=FIX;lastRun=null;save();codeTab()}}
+
+/* ---------- 튜터 탭 ---------- */
+function md(s){
+ return h(s).split('```').map((p,i)=>i%2?`<pre>${p.replace(/^[\w#+.-]*\n/,'')}</pre>`
+  :p.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} (.+)$/gm,'<b>$1</b>').replace(/\n/g,'<br>')).join('');
+}
+function tutor(){
+ const c=course(S.course);
+ shell(`<section class="panel"><div class="ph">${I.chat}<div><h3>AI 튜터</h3><p>${h(c.name)} 과정 기준으로 답합니다. 과정은 학습 탭에서 바꿀 수 있습니다.</p></div>${S.chat.length?`<button class="icon" title="대화 지우기" onclick="clearChat()">${I.trash}</button>`:''}</div>
+ <div class="msgs" id="msgs">${S.chat.length?S.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?h(m.content):md(m.content)}</div>`).join('')
+  :`<div class="ex">${EX.map(q=>`<button class="chip" onclick="sendChat(this.textContent)">${q}</button>`).join('')}</div>`}${chatBusy?'<div class="msg a"><div class="spin sm"></div></div>':''}</div>
+ <label class="att"><input type="checkbox" id="att"> 코딩 탭의 코드를 함께 보내기</label>
+ <div class="cin"><textarea id="ci" class="field" rows="2" placeholder="궁금한 것을 물어보세요 (Enter 전송, Shift+Enter 줄바꿈)"></textarea><button class="sbtn g" onclick="sendChat()">${I.send}</button></div></section>`);
+ const m=$('msgs');m.scrollTop=m.scrollHeight;
+ $('ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat()}};
+}
+async function sendChat(t){
+ if(chatBusy)return;
+ if(!S.key)return settings('먼저 API 키를 입력하세요.');
+ t=String(t??$('ci')?.value??'').trim();if(!t)return;
+ if($('att')?.checked){const l=S.code.lang;t+=`\n\n[내 ${course(l).name} 코드]\n${S.code.src[l]??STARTER[l]??''}`}
+ const c=course(S.course),p=S.prog[c.id]||{};
+ S.chat.push({role:'user',content:t});chatBusy=true;if(tab==='tutor')tutor();
+ try{
+  const r=await ask(S.chat.slice(-20).filter((m,i,a)=>!(i===0&&m.role==='assistant')),1500,
+   `너는 ${c.name}을(를) 배우는 학습자를 돕는 한국어 코딩 튜터다. 짧고 정확하게 답하고, 필요하면 짧은 코드 예시를 코드 블록으로 보여 준다. 학습자가 자기 코드를 보여 주면 어느 줄이 왜 문제인지 짚어 준다. 학습자가 완료한 주제: ${c.topics.filter((_,i)=>p[i]).join(', ')||'아직 없음'}.`);
+  S.chat.push({role:'assistant',content:r});
+  if(S.chat.length>40)S.chat=S.chat.slice(-40);
+ }catch(e){S.chat.pop();toast(e.message)}
+ chatBusy=false;save();
+ if(tab==='tutor'&&!L)tutor();
+}
+function clearChat(){if(confirm('대화를 모두 지울까요?')){S.chat=[];save();tutor()}}
+
+/* ---------- 기록 탭 ---------- */
+const BADGES=[
+ ['첫 걸음','레슨 1회 완료',()=>S.stat.lessons>=1],
+ ['꾸준함','3일 연속 학습',()=>S.best>=3],
+ ['일주일 연속','7일 연속 학습',()=>S.best>=7],
+ ['완벽주의','실수 없이 레슨 5회',()=>S.stat.perfect>=5],
+ ['XP 500','총 500 XP 달성',()=>S.xp>=500],
+ ['과제 해결사','코딩 과제 5개 통과',()=>S.stat.ch>=5],
+ ['오답 정복','오답 10개 복습 성공',()=>S.stat.fixed>=10],
+ ['주제 마스터','한 주제 레벨 3 달성',()=>Object.values(S.prog).some(p=>Object.values(p).some(v=>v>=3))],
+ ['과정 완주','한 과정의 모든 주제 완료',()=>courses().some(c=>c.topics.every((_,i)=>(S.prog[c.id]||{})[i]))]
+];
+function stats(){
+ const days=[...Array(7)].map((_,i)=>today(i-6)),mx=Math.max(S.goal,...days.map(d=>S.log[d]||0));
+ const n=S.stat.ok+S.stat.ng,acc=n?Math.round(S.stat.ok/n*100):0,W=['일','월','화','수','목','금','토'];
+ const got=BADGES.filter(b=>b[2]()).length;
+ shell(`<section class="grid">${[[I.bolt,'총 XP',S.xp,'#ca8a04'],[I.flame,'연속 학습',streak()+'일','#ea580c'],[I.star,'최고 연속',S.best+'일','#eab308'],[I.check,'완료 레슨',S.stat.lessons,'#16a34a'],[I.target,'정답률',acc+'%','#2563eb'],[I.trophy,'통과 과제',S.stat.ch,'#7c3aed']].map(([ic,t,v,c])=>`<div class="sc" style="--c:${c}">${ic}<b>${v}</b><small>${t}</small></div>`).join('')}</section>
+ <section class="panel"><div class="oh">최근 7일 XP (목표 ${S.goal})</div><div class="chart">${days.map(d=>{const v=S.log[d]||0;return `<div class="col"><span>${v||''}</span><i style="height:${Math.round(v/mx*100)}px;${v>=S.goal?'':'opacity:.5'}"></i><small>${W[new Date(d+'T00:00').getDay()]}</small></div>`}).join('')}</div></section>
+ <section class="panel"><div class="oh">과정별 진도</div>${courses().map(c=>{const p=S.prog[c.id]||{},v=c.topics.reduce((a,_,i)=>a+(p[i]||0),0),m=c.topics.length*3;return `<div class="cp"><span>${h(c.name)}</span><div class="bar"><i style="width:${v/m*100}%;background:${c.color}"></i></div><small>${Math.round(v/m*100)}%</small></div>`}).join('')}</section>
+ <section class="panel"><div class="oh">배지 ${got} / ${BADGES.length}</div><div class="badges">${BADGES.map(([t,d,f])=>`<div class="bd ${f()?'on':''}">${I.trophy}<b>${t}</b><small>${d}</small></div>`).join('')}</div></section>
+ <section class="panel"><div class="oh">데이터</div><p class="note">기록은 이 브라우저에만 저장됩니다. 다른 기기나 브라우저로 옮길 때 백업 파일을 쓰세요. 백업 파일에 API 키는 들어가지 않습니다.</p>
+ <div class="row"><button class="sbtn" onclick="exportData()">백업 내보내기</button><label class="sbtn">백업 가져오기<input type="file" accept=".json,application/json" hidden onchange="importData(this.files[0])"></label><button class="sbtn" onclick="settings()">${I.gear}설정</button></div></section>`);
+}
+function exportData(){
+ const {key,...d}=S,a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
+ a.download='codelingo-backup-'+today()+'.json';a.click();
+}
+function importData(f){
+ if(!f)return;
+ f.text().then(t=>{
+  const d=JSON.parse(t);
+  if(typeof d!=='object'||!('xp' in d))throw 0;
+  if(!confirm('현재 기록을 백업 파일 내용으로 바꿀까요?'))return;
+  Object.assign(S,d,{key:S.key});C=S.chal;save();stats();toast('가져오기 완료');
+ }).catch(()=>toast('백업 파일을 읽지 못했습니다.'));
+}
+
+/* ---------- 설정·모달 ---------- */
+function modal(html){
+ closeModal();
+ const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box">${html}</div>`;
+ d.onclick=e=>{if(e.target===d)d.remove()};
+ document.body.append(d);d.querySelector('input')?.focus();
+}
+function closeModal(){document.querySelector('.modal')?.remove()}
+function settings(msg=''){
+ modal(`<h3>설정</h3>${msg?`<p class="warn">${msg}</p>`:''}
+ <label>Anthropic API 키<input id="k" type="password" placeholder="sk-ant-..." value="${h(S.key)}"></label>
+ <p class="note">키는 이 브라우저에만 저장되고, 요청은 브라우저에서 Anthropic API로 바로 전송됩니다. 여러 사람이 쓰는 PC에서는 사용 후 키를 지우세요.</p>
+ <label>모델<select id="md">${MODELS.map(([v,n])=>`<option value="${v}" ${v===S.model?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label>하루 목표 XP<select id="gl">${[20,30,50,100].map(v=>`<option ${v===S.goal?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="chk"><input type="checkbox" id="snd" ${S.sound?'checked':''}> 정답·오답 효과음</label>
+ <div class="fbb"><button class="btn ghost" onclick="resetAll()">기록 초기화</button><button class="btn" onclick="saveSet()">저장</button></div>`);
+}
+function saveSet(){S.key=$('k').value.trim();S.model=$('md').value;S.goal=+$('gl').value;S.sound=$('snd').checked;save();closeModal();if(!L)home()}
+function resetAll(){
+ if(!confirm('XP, 연속 학습, 진도, 오답, 배지를 모두 지울까요? API 키, 추가한 과정, 작성한 코드는 남습니다.'))return;
+ Object.assign(S,{xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),prog:{},log:{},notes:[],chal:null,stat:{lessons:0,ok:0,ng:0,perfect:0,ch:0,fixed:0}});
+ C=null;save();closeModal();home();
+}
+
+document.addEventListener('keydown',e=>{
+ if(!L||document.querySelector('.modal'))return;
+ const q=L.q[L.i];
+ if(e.key==='Enter'){
+  if(e.isComposing)return;
+  e.preventDefault();
+  const b=L.done?[...document.querySelectorAll('.foot .btn')].pop():$('chk');
+  if(b&&!b.disabled)b.click();
+ }else if(/^[1-9]$/.test(e.key)&&q&&!L.done&&q.options&&q.type!=='input'&&+e.key<=q.options.length)pick(+e.key-1);
+});
+go('learn');
+</script>
+</body>
+</html>
