@@ -67,6 +67,15 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 .ni p{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lesson{display:flex;flex-direction:column;flex:1}
 .lt{display:flex;align-items:center;gap:14px;padding:16px}
+.stg{display:flex;gap:6px;padding:0 16px 6px}
+.stg span{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 0;border-radius:10px;background:#f3f4f6;color:#9ca3af;font-size:13px;font-weight:700}
+.stg b{width:18px;height:18px;border-radius:50%;background:#d1d5db;color:#fff;display:grid;place-items:center;font-size:11px}
+.stg .on{background:#f0fdf4;color:var(--g)}.stg .on b{background:var(--g)}
+.stg .done{color:var(--gd)}.stg svg{width:14px;height:14px}
+.qa .body{font-size:16px;line-height:1.7;margin-bottom:16px;white-space:pre-wrap}
+.qa .oh{margin-bottom:6px}.qa .req{margin-bottom:14px}
+.uh{align-self:stretch;display:flex;align-items:center;gap:10px;color:var(--c);font-weight:800;font-size:14px;margin-top:8px}
+.uh:before,.uh:after{content:'';flex:1;height:1.5px;background:var(--line)}
 .mtag{font-size:13px;font-weight:700;color:#7c3aed;white-space:nowrap}
 .qa{flex:1;padding:8px 20px 24px}
 .tag{color:var(--m);font-size:13px;font-weight:700;margin-bottom:6px}
@@ -175,11 +184,34 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 <body>
 <div id="app"></div>
 <script>
+const U=(id,name,color,ai,units)=>({id,name,color,ai,units,topics:units.flatMap(u=>u[1])});
 const BASE=[
  {id:'python',name:'파이썬',color:'#2563eb',topics:['print와 변수','자료형과 연산','입력 input','조건문 if','반복문 for','반복문 while','리스트','함수','딕셔너리','클래스 기초']},
  {id:'html',name:'HTML·CSS',color:'#ea580c',topics:['HTML 문서 구조','제목과 문단','링크와 이미지','목록','표','입력 폼','CSS 선택자','색과 글꼴','박스 모델','flex 레이아웃']},
  {id:'js',name:'자바스크립트',color:'#ca8a04',topics:['변수 let과 const','자료형과 연산','조건문','반복문','함수','배열','객체','DOM 요소 선택','이벤트 처리','배열 메서드']},
- {id:'unity',name:'유니티 C#',color:'#475569',topics:['C# 변수와 자료형','Start와 Update','Transform 이동','키보드 입력','Rigidbody 물리','충돌 감지','프리팹과 Instantiate','UI 텍스트','코루틴','씬 전환']}
+ U('unity','유니티','#475569',`유니티 6 기준으로 쓰고, 스크립트는 MonoBehaviour를 상속한 C#으로 쓴다. Unity 6 API 이름(예: Rigidbody.linearVelocity)을 쓴다. 키보드·마우스 입력은 Input.GetKey 같은 Input Manager 방식을 쓰고, 필요하면 Player Settings의 Active Input Handling을 Both로 바꾼다고 알려 준다. 에디터 메뉴와 컴포넌트 이름은 영어 원문 그대로 쓴다(예: GameObject > 3D Object > Cube).`,[
+  ['유니티 시작하기',['에디터 화면 구성','게임오브젝트와 컴포넌트','Transform 다루기','머티리얼과 색','카메라와 조명','씬 저장과 플레이']],
+  ['C# 기초',['스크립트 만들기','변수와 자료형','연산자','조건문 if','반복문 for','함수 만들기']],
+  ['C# 심화',['배열과 List','클래스와 객체','SerializeField','열거형 enum','프로퍼티','상속과 override']],
+  ['움직임과 입력',['Start와 Update','Time.deltaTime','키보드 입력','마우스 입력','이동과 회전','카메라 따라가기']],
+  ['물리와 충돌',['Rigidbody','Collider 종류','OnCollisionEnter','OnTriggerEnter','AddForce 점프','Raycast']],
+  ['오브젝트 관리',['프리팹','Instantiate 생성','Destroy 삭제','태그와 레이어','GetComponent','오브젝트 풀링']],
+  ['UI 만들기',['Canvas와 UI 요소','TextMeshPro 텍스트','버튼 이벤트','Slider 체력 바','점수 표시','메뉴 화면']],
+  ['게임 흐름',['코루틴','Invoke 타이머','씬 전환','게임 매니저','PlayerPrefs 저장','오디오 재생']],
+  ['2D 게임',['스프라이트','2D 물리','타일맵','2D 캐릭터 이동','2D 애니메이션','2D 카메라']],
+  ['애니메이션과 AI',['Animator 기초','애니메이션 전환','NavMesh 길찾기','적 추적 AI','상태 머신','파티클 효과']],
+  ['완성과 빌드',['ScriptableObject','이벤트와 델리게이트','최적화 기초','빌드 설정','미니 게임 기획','미니 게임 완성']]]),
+ U('unreal','언리얼 엔진','#0f172a',`언리얼 엔진 5 기준으로 쓴다. 블루프린트는 노드를 실행 순서대로 텍스트로 적는다(예: Event BeginPlay → Print String). 노드, 메뉴, 클래스 이름은 영어 원문 그대로 쓴다. C++ 단원은 UCLASS, UPROPERTY, UFUNCTION을 쓰는 언리얼 C++ 문법으로 쓴다.`,[
+  ['언리얼 시작하기',['에디터 화면 구성','뷰포트 조작','액터와 컴포넌트','레벨 만들기','머티리얼 기초','라이트 배치']],
+  ['블루프린트 기초',['블루프린트 클래스','이벤트 그래프','변수와 자료형','Branch 조건','함수 만들기','Print String 디버깅']],
+  ['블루프린트 심화',['배열과 ForEach','구조체와 열거형','Cast To 캐스팅','블루프린트 통신','이벤트 디스패처','인터페이스']],
+  ['플레이어 조작',['게임 모드와 폰','캐릭터 블루프린트','Enhanced Input','스프링암 카메라','이동과 점프','시점 회전']],
+  ['충돌과 물리',['콜리전 설정','오버랩 이벤트','히트 이벤트','물리 시뮬레이션','라인 트레이스','데미지 처리']],
+  ['UMG UI',['위젯 블루프린트','텍스트 바인딩','버튼 이벤트','프로그레스 바','메인 메뉴','HUD 표시']],
+  ['게임 흐름',['타이머','레벨 전환','게임 인스턴스','세이브 게임','사운드 재생','나이아가라 이펙트']],
+  ['애니메이션과 AI',['애니메이션 블루프린트','블렌드 스페이스','애니메이션 몽타주','AI 컨트롤러','비헤이비어 트리','내비 메시']],
+  ['언리얼 C++',['C++ 클래스 만들기','UPROPERTY','UFUNCTION','BeginPlay와 Tick','C++로 액터 이동','C++와 블루프린트']],
+  ['완성과 패키징',['데이터 테이블','최적화 기초','패키징','미니 게임 기획','미니 게임 제작','미니 게임 완성']]])
 ];
 const PAL=['#7c3aed','#0891b2','#db2777','#059669','#9333ea','#0d9488'];
 const LV=['입문','기본','응용'];
@@ -188,8 +220,10 @@ const STARTER={
  python:'print("Hello, World!")',
  js:'console.log("Hello, World!");',
  html:'<h1>안녕하세요</h1>\n<p>여기에 HTML을 작성하세요.</p>\n\n<style>\n  h1 { color: #2563eb; }\n</style>',
- unity:'using UnityEngine;\n\npublic class Player : MonoBehaviour\n{\n    public float speed = 5f;\n\n    void Update()\n    {\n        \n    }\n}'
+ unity:'using UnityEngine;\n\npublic class Player : MonoBehaviour\n{\n    public float speed = 5f;\n\n    void Update()\n    {\n        \n    }\n}',
+ unreal:'// MyActor.h\nUCLASS()\nclass AMyActor : public AActor\n{\n    GENERATED_BODY()\npublic:\n    AMyActor();\n    virtual void Tick(float DeltaTime) override;\n\n    UPROPERTY(EditAnywhere)\n    float Speed = 100.f;\n};\n\n// MyActor.cpp\nAMyActor::AMyActor()\n{\n    PrimaryActorTick.bCanEverTick = true;\n}\n\nvoid AMyActor::Tick(float DeltaTime)\n{\n    Super::Tick(DeltaTime);\n    \n}'
 };
+const STG=['학습','문제','연습','실습'];
 const MODELS=[['claude-haiku-5-5','Haiku 5.5 (빠름, 저렴)'],['claude-sonnet-5-5','Sonnet 5.5 (균형)'],['claude-opus-5-5','Opus 5.5 (고품질)']];
 const TL={mc:'알맞은 답 고르기',fill:'빈칸 채우기',input:'직접 입력하기',order:'코드 순서 맞추기'};
 const PRAISE=['정답','좋아요','완벽해요','훌륭해요'];
@@ -240,6 +274,10 @@ const clean=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.trimEnd()).join(
 const heartWait=()=>Math.max(1,Math.ceil((REGEN-(Date.now()-S.heartTime))/60000));
 const opts=(sel)=>courses().map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${h(c.name)}</option>`).join('');
 const lvOpts=(sel=0)=>LV.map((v,i)=>`<option value="${i}" ${i===sel?'selected':''}>${v}</option>`).join('');
+const unitOf=(c,i)=>{let n=0;return c.units?c.units.findIndex(u=>(n+=u[1].length)>i):-1};
+const uIdx=(c,u)=>{if(u==null)return c.topics.map((_,i)=>i);const s=c.units.slice(0,u).reduce((a,x)=>a+x[1].length,0);return c.units[u][1].map((_,k)=>s+k)};
+const curU=c=>{const p=S.prog[c.id]||{},i=c.topics.findIndex((_,j)=>!p[j]);return i<0?0:unitOf(c,i)};
+const testOpts=()=>courses().map(c=>c.units?`<optgroup label="${h(c.name)}">${c.units.map((u,k)=>`<option value="${c.id}|${k}" ${c.id===S.course&&k===curU(c)?'selected':''}>${h(c.name)} ${k+1}단원 · ${h(u[0])}</option>`).join('')}</optgroup>`:`<option value="${c.id}" ${c.id===S.course?'selected':''}>${h(c.name)}</option>`).join('');
 const hintHTML=t=>t?`<button class="hint" id="hb" onclick="showHint()">${I.bulb}힌트 보기</button><p class="hintx" id="hx" hidden>${h(t)}</p>`:'';
 function showHint(){$('hx').hidden=false;$('hb').remove()}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
@@ -289,20 +327,23 @@ function home(){go(tab)}
 
 /* ---------- 학습 탭 ---------- */
 function learn(){
- const c=course(S.course),p=S.prog[c.id]||{},done=c.topics.filter((_,i)=>p[i]).length,tx=S.log[today()]||0;
+ const c=course(S.course),p=S.prog[c.id]||{},done=c.topics.filter((_,i)=>p[i]).length,tx=S.log[today()]||0,us={};
+ c.units?.reduce((n,u,k)=>(us[n]=`${k+1}단원 · ${u[0]}`,n+u[1].length),0);
  shell(`<div class="chips">${courses().map(x=>`<button class="chip ${x.id===c.id?'on':''}" style="--c:${x.color}" onclick="setCourse('${x.id}')">${h(x.name)}</button>`).join('')}<button class="chip add" onclick="addCourse()">${I.plus}과정 추가</button></div>
  <section class="goal"><div><b>오늘의 목표</b><span>${tx} / ${S.goal} XP</span></div><div class="bar"><i style="width:${Math.min(100,tx/S.goal*100)}%"></i></div>${S.hearts<MAXH?`<p class="note">다음 하트까지 약 ${heartWait()}분</p>`:''}</section>
- <div class="unit" style="--c:${c.color}"><div><small>${h(c.name)} 과정</small><h2>${done} / ${c.topics.length} 주제 완료</h2></div>${c.custom?`<button class="ubtn" title="과정 삭제" onclick="delCourse('${c.id}')">${I.trash}</button>`:''}</div>
+ <div class="unit" style="--c:${c.color}"><div><small>${h(c.name)} 과정${c.units?` · ${c.units.length}단원`:''}</small><h2>${done} / ${c.topics.length} 주제 완료</h2></div>${c.custom?`<button class="ubtn" title="과정 삭제" onclick="delCourse('${c.id}')">${I.trash}</button>`:''}</div>
  <div class="path">${c.topics.map((t,i)=>{
   const lv=p[i]||0,open=i===0||(p[i-1]||0)>0||lv>0,cls=!open?'lock':lv>=3?'max':lv?'done':'cur';
-  return `<div class="node" style="transform:translateX(${Math.round(Math.sin(i*.9)*70)}px)">
+  return `${us[i]?`<div class="uh" style="--c:${c.color}">${h(us[i])}</div>`:''}<div class="node" style="transform:translateX(${Math.round(Math.sin(i*.9)*70)}px)">
   <button class="dot ${cls}" style="--c:${c.color}" ${open?`onclick="nodeMenu(${i})"`:''}>${!open?I.lock:lv>=3?I.star:lv?I.check:I.code}</button>
   <div class="lbl">${h(t)}${lv?`<span class="lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(3-lv)}</span>`:''}</div></div>`}).join('')}</div>`);
+ if(c.units&&done)setTimeout(()=>document.querySelector('.dot.cur')?.scrollIntoView({block:'center'}));
 }
 function setCourse(id){S.course=id;save();learn()}
 function nodeMenu(i){
  const c=course(S.course),lv=(S.prog[c.id]||{})[i]||0;
- modal(`<small class="note">${h(c.name)} · ${i+1}번째 주제</small><h3>${h(c.topics[i])}</h3><p class="note">레벨 ${lv}/3 · 다음 레슨 난이도: ${LV[Math.min(lv,2)]}</p>
+ const u=unitOf(c,i);
+ modal(`<small class="note">${h(c.name)} · ${u<0?'':`${u+1}단원 ${h(c.units[u][0])} · `}${i+1}번째 주제</small><h3>${h(c.topics[i])}</h3><p class="note">레벨 ${lv}/3 · 다음 레슨 난이도: ${LV[Math.min(lv,2)]}<br>학습, 문제, 연습, 실습 순서로 진행합니다.</p>
  <button class="btn" onclick="closeModal();start(${i})">레슨 시작</button>
  <button class="btn ghost" onclick="topicChallenge(${i})">이 주제로 코딩 과제</button>
  <button class="btn ghost" onclick="topicTutor(${i})">튜터에게 설명 듣기</button>`);
@@ -335,7 +376,7 @@ function delCourse(id){
 
 /* ---------- 연습 탭 ---------- */
 function practice(){
- shell(`<section class="panel"><div class="ph">${I.target}<div><h3>원하는 주제 학습</h3><p>배우고 싶은 내용을 직접 입력하면 그 주제로 레슨을 만듭니다.</p></div></div>
+ shell(`<section class="panel"><div class="ph">${I.target}<div><h3>원하는 주제 학습</h3><p>배우고 싶은 내용을 직접 입력하면 그 주제로 학습, 문제, 연습, 실습 순서의 레슨을 만듭니다.</p></div></div>
  <div class="row"><select id="pc">${opts(S.course)}</select><select id="pd">${lvOpts()}</select></div>
  <input id="pt" class="field" placeholder="예: 리스트 슬라이싱, 구구단 출력, 버튼 클릭 이벤트">
  <button class="btn" onclick="customLesson()">레슨 시작</button></section>
@@ -343,9 +384,9 @@ function practice(){
  <p><b>${S.notes.length}</b>개의 오답이 저장되어 있습니다.</p>
  <button class="btn" ${S.notes.length?'':'disabled'} onclick="begin({mode:'review',topic:'오답 복습'})">복습 시작</button>
  ${S.notes.length?`<details ${nOpen?'open':''}><summary>오답 목록 보기</summary>${S.notes.slice().reverse().map(n=>`<div class="ni"><div><small>${h(n.cn)} · ${h(n.tp)}</small><p>${h(n.q.q)}</p></div><button class="icon" onclick="delNote('${n.id}')">${I.trash}</button></div>`).join('')}</details>`:''}</section>
- <section class="panel"><div class="ph">${I.trophy}<div><h3>실력 테스트</h3><p>과정 전체 범위에서 12문제를 풉니다. 하트가 줄지 않고, 주제별 문제를 모두 맞히면 학습 경로에서 그 주제가 완료로 표시됩니다.</p></div></div>
- <select id="tc">${opts(S.course)}</select>
- <button class="btn" onclick="begin({mode:'test',ci:$('tc').value,topic:'실력 테스트'})">테스트 시작</button></section>`);
+ <section class="panel"><div class="ph">${I.trophy}<div><h3>실력 테스트</h3><p>고른 범위(단원이 있는 과정은 단원 단위)에서 12문제를 풉니다. 하트가 줄지 않고, 주제별 문제를 모두 맞히면 학습 경로에서 그 주제가 완료로 표시됩니다.</p></div></div>
+ <select id="tc">${testOpts()}</select>
+ <button class="btn" onclick="testGo()">테스트 시작</button></section>`);
  nOpen=0;
 }
 function customLesson(){
@@ -353,6 +394,7 @@ function customLesson(){
  if(!t)return toast('배우고 싶은 주제를 입력하세요.');
  begin({mode:'custom',ci:$('pc').value,topic:t,lv:+$('pd').value});
 }
+function testGo(){const [ci,u]=$('tc').value.split('|');begin({mode:'test',ci,u:u==null?null:+u,topic:'실력 테스트'})}
 function delNote(id){S.notes=S.notes.filter(n=>n.id!==id);nOpen=1;save();practice()}
 
 /* ---------- 레슨 엔진 ---------- */
@@ -363,20 +405,50 @@ const RULES=`- mc: 개념이나 코드 실행 결과를 묻는 4지선다. optio
 - code는 필요 없으면 빈 문자열.
 - hint는 정답을 직접 말하지 않는 한 문장, explain은 정답 이유를 2문장 이내로 쓴다.
 - 코드는 실제로 실행되는 정확한 코드여야 하고, 정답은 하나로만 정해져야 한다.
-JSON만 출력하고 다른 글은 쓰지 않는다.
-{"questions":[{"type":"mc","q":"","code":"","options":["","","",""],"answer":0,"hint":"","explain":""},{"type":"fill","q":"","code":"","options":["","","",""],"answer":0,"hint":"","explain":""},{"type":"input","q":"","code":"","answers":[""],"hint":"","explain":""},{"type":"order","q":"","lines":["",""],"hint":"","explain":""}]}`;
-const genPrompt=(c,t,lv)=>`너는 듀오링고처럼 짧은 문제로 코딩을 가르치는 앱의 출제자다.
+문제 객체 형식: {"type":"mc","q":"","code":"","options":["","","",""],"answer":0,"hint":"","explain":""} / fill은 mc와 같은 형식 / {"type":"input","q":"","code":"","answers":[""],"hint":"","explain":""} / {"type":"order","q":"","lines":["",""],"hint":"","explain":""}`;
+const tested=c=>['py','js'].includes(RUN[c.id]);
+const labSpec=c=>(tested(c)?`학습자가 함수 하나를 작성하는 짧은 과제다.
+- desc에는 함수 이름, 매개변수, 반환값과 입출력 예시를 분명히 쓴다.
+- starter는 함수 이름과 매개변수만 있는 빈 틀 코드다. ${RUN[c.id]==='py'?'본문은 pass로 둔다.':'본문은 비워 둔다.'}
+- tests는 4개이고 경계값을 하나 포함한다. code는 그 함수를 호출해 결과를 출력하는 한 줄, expected는 그 줄을 실행했을 때 나오는 정확한 출력이다.
+- ${RUN[c.id]==='py'?'출력은 print()로 한다.':'출력은 console.log()로 하고, 배열이나 객체는 console.log(JSON.stringify(...))로 출력한다.'}
+형식: {"title":"","desc":"","steps":[],"starter":"","hint":"","tests":[{"code":"","expected":""}]}`
+:`학습자가 ${RUN[c.id]==='html'?'HTML과 CSS로 작은 화면을 만드는':'직접 만들어 보며 짧은 코드를 작성하는'} 과제다. 실행하지 않고 코드를 읽어서 채점할 수 있어야 한다.
+- desc에는 무엇을 만들지 분명히 쓴다.
+- steps에는 에디터나 도구에서 할 작업 순서를 3~5단계로 쓰고, 필요 없으면 빈 배열로 둔다.
+- starter는 학습자가 이어서 쓸 시작 코드다.
+- req에는 채점 기준이 되는 요구사항 3~4개를 쓴다.
+형식: {"title":"","desc":"","steps":[""],"starter":"","hint":"","req":[""]}`)+'\n- hint는 정답 코드를 직접 보여 주지 않는 한 문장이다.';
+const lessonPrompt=(c,t,lv)=>`너는 코딩 학습 앱의 레슨 작가다. 학습자는 개념을 먼저 배우고, 문제로 확인하고, 연습으로 익히고, 실습으로 직접 만든다.
 과정: ${c.name}
 주제: ${t}
 난이도: ${LV[lv]}
-이 주제로 한국어 문제 6개를 만든다. 유형은 mc 2개, fill 1개, input 1개, order 1개, 나머지 1개는 mc나 fill로 하고 쉬운 것부터 배치한다.
-${RULES}`;
-const testPrompt=c=>`너는 코딩 실력 테스트 출제자다.
-과정: ${c.name}
+${c.ai||''}
+다음 네 부분을 한국어로 만든다.
+1. learn: 개념 설명 카드 3~4장. 각 카드는 title(15자 이내), body(3~5문장의 쉬운 설명), code(짧은 예시 코드, 없으면 빈 문자열)다. 첫 카드는 이 개념이 왜 필요한지, 마지막 카드는 자주 하는 실수를 다룬다.
+2. quiz: learn에서 설명한 내용을 확인하는 문제 3개. 유형은 mc 2개, fill 1개.
+3. drill: 코드를 직접 다루는 연습 문제 3개. 유형은 input 1개, order 1개, fill이나 mc 1개이고 quiz보다 조금 어렵게 한다.
+4. lab: 배운 내용으로 직접 만들어 보는 실습 과제 1개.
+${labSpec(c)}
+문제 규칙:
+${RULES}
+JSON만 출력하고 다른 글은 쓰지 않는다: {"learn":[{"title":"","body":"","code":""}],"quiz":[문제 객체],"drill":[문제 객체],"lab":{실습 과제}}`;
+const testPrompt=(c,u)=>`너는 코딩 실력 테스트 출제자다.
+과정: ${c.name}${u!=null?` ${u+1}단원 ${c.units[u][0]}`:''}
+${c.ai||''}
 주제 목록:
-${c.topics.map((t,i)=>i+'. '+t).join('\n')}
-이 과정 전체 실력을 확인하는 한국어 문제 12개를 만든다. 주제 순서대로 고르게 출제하고, 각 문제 객체에 해당 주제 번호를 "ti"(정수)로 넣는다. 유형은 mc, fill, input을 섞고 order는 쓰지 않는다.
-${RULES}`;
+${uIdx(c,u).map(i=>i+'. '+c.topics[i]).join('\n')}
+이 범위의 실력을 확인하는 한국어 문제 12개를 만든다. 주제 순서대로 고르게 출제하고, 각 문제 객체에 해당 주제 번호를 "ti"(정수)로 넣는다. 유형은 mc, fill, input을 섞고 order는 쓰지 않는다.
+${RULES}
+JSON만 출력하고 다른 글은 쓰지 않는다: {"questions":[문제 객체]}`;
+function mkChal(j,c,topic){
+ const t=tested(c);
+ if(!j||(t?!(Array.isArray(j.tests)&&j.tests.length):!(Array.isArray(j.req)&&j.req.length)))return null;
+ return {title:String(j.title||'과제'),desc:String(j.desc||''),steps:Array.isArray(j.steps)?j.steps.map(String).filter(Boolean):[],starter:String(j.starter||''),hint:String(j.hint||''),
+  tests:t?j.tests.map(x=>({code:String(x.code),expected:String(x.expected)})):null,req:t?null:j.req.map(String),lang:c.id,topic,passed:false};
+}
+const dirty=(l,s)=>s.trim()&&s!==(STARTER[l]||'')&&!(C&&C.lang===l&&s===C.starter);
+function useChal(x){C=S.chal=x;S.code.lang=x.lang;S.code.src[x.lang]=x.starter;lastRun=null;save()}
 function prep(q){
  if(!q||!TL[q.type])return false;
  q.q=String(q.q||'');q.code=String(q.code||'');q.ti=+q.ti||0;
@@ -393,24 +465,61 @@ async function begin(o){
  syncHearts();lastBegin=o;
  if(o.mode!=='review'&&!S.key)return settings('먼저 API 키를 입력하세요.');
  if((o.mode==='lesson'||o.mode==='custom')&&S.hearts<=0)return toast(`하트가 없습니다. 오답 복습을 하거나 약 ${heartWait()}분 뒤에 다시 하세요.`);
- L={...o,q:[],i:0,ok:0,wrong:0,res:[]};
+ L={...o,q:[],i:0,ok:0,wrong:0,res:[],n:0};
  if(o.mode==='review'){
   L.q=shuffle(S.notes).slice(0,8).map(n=>({...n.q,_nid:n.id,_tp:n.tp,_cn:n.cn}));
   if(!L.q.length)return home();
   L.total=L.q.length;return question();
  }
  const c=course(o.ci),test=o.mode==='test';
- app.innerHTML=`<div class="center"><div class="spin"></div><p class="sub">${h(test?c.name+' 실력 테스트':o.topic)} 문제를 만드는 중</p></div>`;
+ app.innerHTML=`<div class="center"><div class="spin"></div><p class="sub">${h(test?c.name+' 실력 테스트':o.topic)} ${test?'문제':'레슨'}를 만드는 중</p></div>`;
  try{
-  const j=await askJSON(test?testPrompt(c):genPrompt(c,o.topic,o.lv),test?8000:4000);
+  const j=await askJSON(test?testPrompt(c,o.u):lessonPrompt(c,o.topic,o.lv),8000);
+  if(!test){
+   L.cards=(Array.isArray(j.learn)?j.learn:[]).filter(x=>x&&x.body).map(x=>({title:String(x.title||''),body:String(x.body),code:String(x.code||'')}));
+   L.sets=[j.quiz,j.drill].map(a=>(Array.isArray(a)?a:[]).filter(prep));L.lab=mkChal(j.lab,c,o.topic);
+   if(!L.cards.length||!L.sets.flat().length)throw new Error('받은 레슨 형식이 올바르지 않습니다.');
+   L.st=0;L.k=0;return card();
+  }
   L.q=(j.questions||[]).filter(prep);
   if(!L.q.length)throw new Error('받은 문제 형식이 올바르지 않습니다.');
-  if(test)L.q.forEach(q=>q._tp=c.topics[q.ti]||'');
+  L.q.forEach(q=>q._tp=c.topics[q.ti]||'');
   L.total=L.q.length;question();
  }catch(e){
-  app.innerHTML=`<div class="center"><h2>문제를 만들지 못했습니다</h2><p class="sub">${h(e.message)}</p>
+  app.innerHTML=`<div class="center"><h2>${test?'문제':'레슨'}를 만들지 못했습니다</h2><p class="sub">${h(e.message)}</p>
   <div class="fbb" style="width:100%;max-width:360px"><button class="btn ghost" onclick="home()">돌아가기</button><button class="btn" onclick="begin(lastBegin)">다시 시도</button></div></div>`;
  }
+}
+const stgHTML=()=>hm()?`<div class="stg">${STG.map((t,k)=>`<span class="${k<L.st?'done':k===L.st?'on':''}">${k<L.st?I.check:`<b>${k+1}</b>`}${t}</span>`).join('')}</div>`:'';
+function card(){
+ const k=L.k,x=L.cards[k],n=L.cards.length;
+ app.innerHTML=`<div class="lesson"><div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${(k+1)/n*100}%"></i></div><span class="mtag">${k+1} / ${n}</span></div>${stgHTML()}
+ <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${x.code?`<pre>${h(x.code)}</pre>`:''}</div>
+ <footer class="foot"><div class="fbb">${k?'<button class="btn ghost" onclick="L.k--;card()">이전</button>':''}<button class="btn" onclick="cardNext()">${k<n-1?'다음':'문제 풀기'}</button></div></footer></div>`;
+ scrollTo(0,0);
+}
+function cardNext(){L.k<L.cards.length-1?(L.k++,card()):stage(1)}
+function stage(s){
+ L.st=s;
+ if(s>2)return lab();
+ L.q=L.sets[s-1];L.i=0;L.ok=0;L.total=L.q.length;
+ if(!L.total)return stage(s+1);
+ L.n+=L.total;question();
+}
+function lab(){
+ const x=L.lab;
+ if(!x)return end(true);
+ app.innerHTML=`<div class="lesson"><div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:100%"></i></div><span class="st ht">${I.heart}${S.hearts}</span></div>${stgHTML()}
+ <div class="qa"><p class="tag">${h(L.topic)} · 실습 과제</p><h3>${h(x.title)}</h3><p class="body">${h(x.desc)}</p>
+ ${x.steps.length?`<p class="oh">진행 순서</p><ol class="req">${x.steps.map(t=>`<li>${h(t)}</li>`).join('')}</ol>`:''}
+ ${x.req?`<p class="oh">요구사항</p><ul class="req">${x.req.map(t=>`<li>${h(t)}</li>`).join('')}</ul>`:`<p class="oh">테스트 ${x.tests.length}개로 채점</p>`}</div>
+ <footer class="foot"><p class="note">코딩 탭에 과제와 시작 코드가 들어갑니다. 통과하면 20 XP를 더 받습니다.</p><div class="fbb"><button class="btn ghost" onclick="end(true)">실습 건너뛰기</button><button class="btn" onclick="labGo()">코딩 탭에서 실습</button></div></footer></div>`;
+ scrollTo(0,0);
+}
+function labGo(){
+ const x=L.lab,s=S.code.src[x.lang]??STARTER[x.lang]??'';
+ if(dirty(x.lang,s)&&!confirm('코딩 탭 에디터의 코드를 실습 시작 코드로 바꿉니다. 계속할까요?'))return;
+ end(true,1);
 }
 function question(){
  const q=L.q[L.i],t=q.type;L.sel=null;L.done=false;
@@ -425,7 +534,7 @@ function question(){
   :`<div class="opts">${q.options.map((o,k)=>`<button class="opt ${t==='fill'?'mono':''}" onclick="pick(${k})"><kbd>${k+1}</kbd><span>${h(o)}</span></button>`).join('')}</div>`;
  const pct=Math.min(100,(L.mode==='test'?L.i:L.ok)/L.total*100);
  app.innerHTML=`<div class="lesson">
- <div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div>${hm()?`<span class="st ht">${I.heart}${S.hearts}</span>`:`<span class="mtag">${L.mode==='test'?`${L.i+1} / ${L.total}`:'오답 복습'}</span>`}</div>
+ <div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div>${hm()?`<span class="st ht">${I.heart}${S.hearts}</span>`:`<span class="mtag">${L.mode==='test'?`${L.i+1} / ${L.total}`:'오답 복습'}</span>`}</div>${stgHTML()}
  <div class="qa"><p class="tag">${q._r?'다시 도전 · ':''}${q._tp?h(q._tp)+' · ':''}${TL[t]}</p><h3>${h(q.q)}</h3>${code}${hintHTML(q.hint)}${body}</div>
  <footer class="foot" id="foot"><button class="btn" id="chk" disabled onclick="check()">확인</button></footer></div>`;
  if(t==='order')renderOrder();
@@ -495,15 +604,15 @@ ${q.options?'보기: '+q.options.join(' | '):''}
 }
 function next(){
  if(hm()&&S.hearts<=0)return end(false);
- L.i++;L.i<L.q.length?question():end(true);
+ L.i++;L.i<L.q.length?question():hm()?stage(L.st+1):end(true);
 }
-function end(win){
+function end(win,go){
  if(!win){
   app.innerHTML=`<div class="center"><div class="badge bad">${I.heart}</div><h2>하트를 모두 사용</h2><p class="sub">오답 복습을 마치면 하트 1개가 채워지고, 20분마다 1개씩 다시 채워집니다.</p></div><footer class="foot"><button class="btn" onclick="home()">돌아가기</button></footer>`;
   return;
  }
  const m=L.mode,perfect=!L.wrong;
- let xp=10+(perfect?5:0),sub=L.topic,extra='',acc=Math.round(L.total/(L.total+L.wrong)*100);
+ let xp=10+(perfect?5:0),sub=L.topic,extra='',n=L.n||L.total,acc=Math.round(n/(n+L.wrong)*100);
  if(m==='lesson'||m==='custom'){S.stat.lessons++;if(perfect)S.stat.perfect++}
  if(m==='lesson'){const p=S.prog[L.ci]||(S.prog[L.ci]={});p[L.ti]=Math.min(3,(p[L.ti]||0)+1);sub+=` · 레벨 ${p[L.ti]}/3`}
  if(m==='review'){xp=5;if(S.hearts<MAXH){S.hearts++;sub='하트 1개 회복'}else sub='오답 복습 완료'}
@@ -516,6 +625,7 @@ function end(win){
   extra=`<div class="tres">${c.topics.map((t,i)=>by[i]?`<div class="${by[i].every(Boolean)?'pass':'fail'}">${by[i].every(Boolean)?I.check:I.x}<span>${h(t)}</span></div>`:'').join('')}</div><p class="note">모두 맞힌 주제는 학습 경로에서 완료로 표시됩니다.</p>`;
  }
  addXp(xp);
+ if(go){useChal(L.lab);tab='code';codeTab();return toast(`레슨 완료 +${xp} XP · 실습 과제를 풀어 보세요`)}
  app.innerHTML=`<div class="center"><div class="badge">${I.check}</div><h2>${{lesson:'레슨 완료',custom:'레슨 완료',review:'복습 완료',test:'테스트 완료'}[m]}</h2><p class="sub">${h(sub)}</p>
  <div class="cards"><div class="card" style="--c:#ca8a04"><small>획득 XP</small><b>${I.bolt}${xp}</b></div>
  <div class="card" style="--c:#16a34a"><small>정확도</small><b>${acc}%</b></div>
@@ -610,38 +720,27 @@ function chalHTML(){
  if(!C||C.lang!==S.code.lang)return '';
  return `<section class="panel chal"><div class="ph">${I.trophy}<div><small>코딩 과제 · ${h(C.topic)}</small><h3>${h(C.title)}</h3></div>${C.passed?'<span class="pill">통과</span>':''}</div>
  <p class="desc">${h(C.desc)}</p>
+ ${C.steps?.length?`<div class="oh">진행 순서</div><ol class="req">${C.steps.map(t=>`<li>${h(t)}</li>`).join('')}</ol>`:''}
  ${C.tests?`<div class="oh">테스트</div><div class="tests">${C.tests.map(t=>`<div class="test"><code>${h(t.code)}</code><span>기대 출력: <code>${h(t.expected)}</code></span></div>`).join('')}</div>`
  :`<div class="oh">요구사항</div><ul class="req">${C.req.map(r=>`<li>${h(r)}</li>`).join('')}</ul><p class="note">AI 코드 검증으로 채점합니다. 요구사항을 모두 채우고 70점 이상이면 통과입니다.</p>`}
  ${hintHTML(C.hint)}<button class="link" onclick="C=S.chal=null;save();codeTab()">과제 닫기</button></section>`;
 }
 async function getChallenge(){
- const lang=S.code.lang,c=course(lang),run=RUN[lang],lv=+$('cd').value,p=S.prog[c.id]||{},b=$('cg'),cur=$('ed').value;
+ const lang=S.code.lang,c=course(lang),lv=+$('cd').value,p=S.prog[c.id]||{},b=$('cg'),cur=$('ed').value;
  const done=c.topics.map((_,i)=>i).filter(i=>p[i]);
  const topic=$('ct').value.trim()||c.topics[done.length?done[Math.random()*done.length|0]:0];
- if(cur.trim()&&cur!==(STARTER[lang]||'')&&!(C&&C.lang===lang&&cur===C.starter)&&!confirm('에디터의 코드를 새 과제의 시작 코드로 바꿉니다. 계속할까요?'))return;
- const tested=run==='py'||run==='js';
+ if(dirty(lang,cur)&&!confirm('에디터의 코드를 새 과제의 시작 코드로 바꿉니다. 계속할까요?'))return;
  S.code.lv=lv;b.disabled=true;b.textContent='만드는 중...';
  try{
-  const j=await askJSON(`너는 코딩 과제 출제자다.
-언어: ${c.name}
+  const x=mkChal(await askJSON(`너는 코딩 과제 출제자다.
+과정: ${c.name}
 주제: ${topic}
 난이도: ${LV[lv]}
-${tested?`학습자가 함수 하나를 작성하는 짧은 한국어 과제를 하나 만든다.
-- desc에는 함수 이름, 매개변수, 반환값과 입출력 예시를 분명히 쓴다.
-- starter는 함수 이름과 매개변수만 있는 빈 틀 코드다. ${run==='py'?'본문은 pass로 둔다.':'본문은 비워 둔다.'}
-- tests는 4개이고 경계값을 하나 포함한다. code는 그 함수를 호출해 결과를 출력하는 한 줄, expected는 그 줄을 실행했을 때 나오는 정확한 출력이다.
-- ${run==='py'?'출력은 print()로 한다.':'출력은 console.log()로 하고, 배열이나 객체는 console.log(JSON.stringify(...))로 출력한다.'}
-JSON만 출력: {"title":"","desc":"","starter":"","hint":"","tests":[{"code":"","expected":""}]}`
-:`학습자가 ${run==='html'?'HTML과 CSS로 작은 화면을 만드는':'짧은 코드를 작성하는'} 한국어 과제를 하나 만든다. 실행하지 않고 코드를 읽어서 채점할 수 있어야 한다.
-- desc에는 무엇을 만들지 분명히 쓴다.
-- starter는 학습자가 이어서 쓸 시작 코드다.
-- req에는 채점 기준이 되는 요구사항 3~4개를 쓴다.
-JSON만 출력: {"title":"","desc":"","starter":"","hint":"","req":[""]}`}
-hint는 정답 코드를 직접 보여 주지 않는 한 문장이다.`,2500);
-  if(tested?!(Array.isArray(j.tests)&&j.tests.length):!(Array.isArray(j.req)&&j.req.length))throw new Error('과제 형식이 올바르지 않습니다. 다시 시도해 주세요.');
-  C=S.chal={title:String(j.title||'과제'),desc:String(j.desc||''),starter:String(j.starter||''),hint:String(j.hint||''),
-   tests:tested?j.tests.map(t=>({code:String(t.code),expected:String(t.expected)})):null,req:tested?null:j.req.map(String),lang,topic,passed:false};
-  S.code.src[lang]=C.starter;lastRun=null;save();
+${c.ai||''}
+${labSpec(c)}
+JSON만 출력하고 다른 글은 쓰지 않는다.`,2500),c,topic);
+  if(!x)throw new Error('과제 형식이 올바르지 않습니다. 다시 시도해 주세요.');
+  useChal(x);
   if(tab==='code')codeTab();
  }catch(e){toast(e.message);b.disabled=false;b.innerHTML=I.trophy+'과제 받기'}
 }
@@ -724,7 +823,7 @@ async function sendChat(t){
  S.chat.push({role:'user',content:t});chatBusy=true;if(tab==='tutor')tutor();
  try{
   const r=await ask(S.chat.slice(-20).filter((m,i,a)=>!(i===0&&m.role==='assistant')),1500,
-   `너는 ${c.name}을(를) 배우는 학습자를 돕는 한국어 코딩 튜터다. 짧고 정확하게 답하고, 필요하면 짧은 코드 예시를 코드 블록으로 보여 준다. 학습자가 자기 코드를 보여 주면 어느 줄이 왜 문제인지 짚어 준다. 학습자가 완료한 주제: ${c.topics.filter((_,i)=>p[i]).join(', ')||'아직 없음'}.`);
+   `너는 ${c.name}을(를) 배우는 학습자를 돕는 한국어 코딩 튜터다. 짧고 정확하게 답하고, 필요하면 짧은 코드 예시를 코드 블록으로 보여 준다. 학습자가 자기 코드를 보여 주면 어느 줄이 왜 문제인지 짚어 준다. ${c.ai||''} 학습자가 완료한 주제: ${c.topics.filter((_,i)=>p[i]).join(', ')||'아직 없음'}.`);
   S.chat.push({role:'assistant',content:r});
   if(S.chat.length>40)S.chat=S.chat.slice(-40);
  }catch(e){S.chat.pop();toast(e.message)}
@@ -801,7 +900,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'){
   if(e.isComposing)return;
   e.preventDefault();
-  const b=L.done?[...document.querySelectorAll('.foot .btn')].pop():$('chk');
+  const b=L.done||!$('chk')?[...document.querySelectorAll('.foot .btn')].pop():$('chk');
   if(b&&!b.disabled)b.click();
  }else if(/^[1-9]$/.test(e.key)&&q&&!L.done&&q.options&&q.type!=='input'&&+e.key<=q.options.length)pick(+e.key-1);
 });
