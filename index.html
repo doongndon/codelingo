@@ -74,6 +74,10 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 .stg .done{color:var(--gd)}.stg svg{width:14px;height:14px}
 .qa .body{font-size:16px;line-height:1.7;margin-bottom:16px;white-space:pre-wrap}
 .qa .oh{margin-bottom:6px}.qa .req{margin-bottom:14px}
+.dot.ex{border-radius:22px}
+.nb{width:100%;text-align:left;color:inherit}.nb>svg{color:var(--m)}
+.nc{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.nc p{font-size:15px;line-height:1.65;white-space:pre-wrap}.nc pre{margin:0;font-size:13px}
 .uh{align-self:stretch;display:flex;align-items:center;gap:10px;color:var(--c);font-weight:800;font-size:14px;margin-top:8px}
 .uh:before,.uh:after{content:'';flex:1;height:1.5px;background:var(--line)}
 .mtag{font-size:13px;font-weight:700;color:#7c3aed;white-space:nowrap}
@@ -249,14 +253,17 @@ const I={
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 12 20 4l-6 16-3-7z"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
  mark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
 };
 
 /* ---------- 상태 ---------- */
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{for(;;){try{return localStorage.setItem(KEY,JSON.stringify(S))}catch(e){const k=Object.keys(S.les||{});if(!k.length)return;delete S.les[k[0]]}}};
 let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,400)};
-let S=Object.assign({key:'',model:MODELS[0][0],xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),course:'python',prog:{},log:{},goal:30,sound:true,custom:[],notes:[],chat:[],chal:null},load());
+let S=Object.assign({key:'',model:MODELS[0][0],xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),course:'python',prog:{},log:{},goal:30,sound:true,custom:[],notes:[],chat:[],chal:null,cards:{},les:{},labs:[],uc:{}},load());
 S.stat=Object.assign({lessons:0,ok:0,ng:0,perfect:0,ch:0,fixed:0},S.stat);
 S.code=Object.assign({lang:'python',src:{},stdin:'',lv:0},S.code);
 if(S.day){if(S.day.d)S.log[S.day.d]=(S.log[S.day.d]||0)+S.day.xp;delete S.day}
@@ -278,6 +285,7 @@ const unitOf=(c,i)=>{let n=0;return c.units?c.units.findIndex(u=>(n+=u[1].length
 const uIdx=(c,u)=>{if(u==null)return c.topics.map((_,i)=>i);const s=c.units.slice(0,u).reduce((a,x)=>a+x[1].length,0);return c.units[u][1].map((_,k)=>s+k)};
 const curU=c=>{const p=S.prog[c.id]||{},i=c.topics.findIndex((_,j)=>!p[j]);return i<0?0:unitOf(c,i)};
 const testOpts=()=>courses().map(c=>c.units?`<optgroup label="${h(c.name)}">${c.units.map((u,k)=>`<option value="${c.id}|${k}" ${c.id===S.course&&k===curU(c)?'selected':''}>${h(c.name)} ${k+1}단원 · ${h(u[0])}</option>`).join('')}</optgroup>`:`<option value="${c.id}" ${c.id===S.course?'selected':''}>${h(c.name)}</option>`).join('');
+const enc=s=>encodeURIComponent(s).replace(/'/g,'%27');
 const hintHTML=t=>t?`<button class="hint" id="hb" onclick="showHint()">${I.bulb}힌트 보기</button><p class="hintx" id="hx" hidden>${h(t)}</p>`:'';
 function showHint(){$('hx').hidden=false;$('hb').remove()}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
@@ -327,8 +335,8 @@ function home(){go(tab)}
 
 /* ---------- 학습 탭 ---------- */
 function learn(){
- const c=course(S.course),p=S.prog[c.id]||{},done=c.topics.filter((_,i)=>p[i]).length,tx=S.log[today()]||0,us={};
- c.units?.reduce((n,u,k)=>(us[n]=`${k+1}단원 · ${u[0]}`,n+u[1].length),0);
+ const c=course(S.course),p=S.prog[c.id]||{},done=c.topics.filter((_,i)=>p[i]).length,tx=S.log[today()]||0,us={},ue={};
+ c.units?.reduce((n,u,k)=>(us[n]=`${k+1}단원 · ${u[0]}`,ue[n+u[1].length-1]=k,n+u[1].length),0);
  shell(`<div class="chips">${courses().map(x=>`<button class="chip ${x.id===c.id?'on':''}" style="--c:${x.color}" onclick="setCourse('${x.id}')">${h(x.name)}</button>`).join('')}<button class="chip add" onclick="addCourse()">${I.plus}과정 추가</button></div>
  <section class="goal"><div><b>오늘의 목표</b><span>${tx} / ${S.goal} XP</span></div><div class="bar"><i style="width:${Math.min(100,tx/S.goal*100)}%"></i></div>${S.hearts<MAXH?`<p class="note">다음 하트까지 약 ${heartWait()}분</p>`:''}</section>
  <div class="unit" style="--c:${c.color}"><div><small>${h(c.name)} 과정${c.units?` · ${c.units.length}단원`:''}</small><h2>${done} / ${c.topics.length} 주제 완료</h2></div>${c.custom?`<button class="ubtn" title="과정 삭제" onclick="delCourse('${c.id}')">${I.trash}</button>`:''}</div>
@@ -336,19 +344,34 @@ function learn(){
   const lv=p[i]||0,open=i===0||(p[i-1]||0)>0||lv>0,cls=!open?'lock':lv>=3?'max':lv?'done':'cur';
   return `${us[i]?`<div class="uh" style="--c:${c.color}">${h(us[i])}</div>`:''}<div class="node" style="transform:translateX(${Math.round(Math.sin(i*.9)*70)}px)">
   <button class="dot ${cls}" style="--c:${c.color}" ${open?`onclick="nodeMenu(${i})"`:''}>${!open?I.lock:lv>=3?I.star:lv?I.check:I.code}</button>
-  <div class="lbl">${h(t)}${lv?`<span class="lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(3-lv)}</span>`:''}</div></div>`}).join('')}</div>`);
+  <div class="lbl">${h(t)}${lv?`<span class="lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(3-lv)}</span>`:''}</div></div>${ue[i]!=null?exNode(c,ue[i],p):''}`}).join('')}</div>`);
  if(c.units&&done)setTimeout(()=>document.querySelector('.dot.cur')?.scrollIntoView({block:'center'}));
+}
+function exNode(c,k,p){
+ const open=uIdx(c,k).every(i=>p[i]),ok=(S.uc[c.id]||{})[k];
+ return `<div class="node"><button class="dot ex ${ok?'max':open?'':'lock'}" style="--c:#7c3aed" ${open?`onclick="examMenu(${k})"`:''}>${ok?I.star:open?I.trophy:I.lock}</button><div class="lbl">${k+1}단원 시험${ok?'<span class="pill">통과</span>':''}</div></div>`;
+}
+function examMenu(k){
+ const c=course(S.course),n=uIdx(c,k).length,ok=(S.uc[c.id]||{})[k];
+ modal(`<small class="note">${h(c.name)} · ${k+1}단원 ${h(c.units[k][0])}</small><h3>${k+1}단원 마무리 시험</h3><p class="note">이 단원의 ${n}개 주제에서 12문제가 나옵니다. 10문제 이상 맞히면 통과이고, 하트는 줄지 않습니다.${ok?'<br>이미 통과한 시험입니다. 다시 풀어도 됩니다.':''}</p>
+ <button class="btn" onclick="closeModal();begin({mode:'test',ci:'${c.id}',u:${k},exam:1,topic:'${k+1}단원 시험'})">시험 시작</button>`);
+}
+function viewNote(k){
+ const n=S.cards[decodeURIComponent(k)];if(!n)return;
+ modal(`<small class="note">${h(n.cn)} · 개념 노트</small><h3>${h(n.tp)}</h3>${n.cards.map(x=>`<div class="nc"><b>${h(x.title)}</b><p>${h(x.body)}</p>${x.code?`<pre>${h(x.code)}</pre>`:''}</div>`).join('')}<button class="btn" onclick="closeModal()">닫기</button>`);
 }
 function setCourse(id){S.course=id;save();learn()}
 function nodeMenu(i){
- const c=course(S.course),lv=(S.prog[c.id]||{})[i]||0;
+ const c=course(S.course),lv=(S.prog[c.id]||{})[i]||0,t=c.topics[i],sv=S.les[`${c.id}|${t}|${Math.min(lv,2)}`],nk=c.id+'|'+t;
  const u=unitOf(c,i);
  modal(`<small class="note">${h(c.name)} · ${u<0?'':`${u+1}단원 ${h(c.units[u][0])} · `}${i+1}번째 주제</small><h3>${h(c.topics[i])}</h3><p class="note">레벨 ${lv}/3 · 다음 레슨 난이도: ${LV[Math.min(lv,2)]}<br>학습, 문제, 연습, 실습 순서로 진행합니다.</p>
- <button class="btn" onclick="closeModal();start(${i})">레슨 시작</button>
+ <button class="btn" onclick="closeModal();start(${i})">${sv?'저장된 레슨으로 시작':'레슨 시작'}</button>
+ ${sv?`<button class="btn ghost" onclick="closeModal();start(${i},1)">새 레슨 만들기</button>`:''}
+ ${S.cards[nk]?`<button class="btn ghost" onclick="viewNote('${enc(nk)}')">개념 노트 보기</button>`:''}
  <button class="btn ghost" onclick="topicChallenge(${i})">이 주제로 코딩 과제</button>
  <button class="btn ghost" onclick="topicTutor(${i})">튜터에게 설명 듣기</button>`);
 }
-function start(i){const c=course(S.course);begin({mode:'lesson',ci:c.id,ti:i,topic:c.topics[i],lv:Math.min((S.prog[c.id]||{})[i]||0,2)})}
+function start(i,fresh){const c=course(S.course);begin({mode:'lesson',ci:c.id,ti:i,topic:c.topics[i],lv:Math.min((S.prog[c.id]||{})[i]||0,2),fresh})}
 function topicChallenge(i){const c=course(S.course);closeModal();S.code.lang=c.id;tab='code';codeTab();$('ct').value=c.topics[i];getChallenge()}
 function topicTutor(i){const c=course(S.course);closeModal();tab='tutor';tutor();sendChat(`"${c.topics[i]}"을(를) 처음 배우는 사람에게 핵심만 예시 코드와 함께 설명해 주세요.`)}
 function addCourse(){
@@ -380,6 +403,10 @@ function practice(){
  <div class="row"><select id="pc">${opts(S.course)}</select><select id="pd">${lvOpts()}</select></div>
  <input id="pt" class="field" placeholder="예: 리스트 슬라이싱, 구구단 출력, 버튼 클릭 이벤트">
  <button class="btn" onclick="customLesson()">레슨 시작</button></section>
+ <section class="panel"><div class="ph">${I.box}<div><h3>실습 보관함</h3><p>나중에 하기로 미룬 실습과 아직 통과하지 못한 과제가 모입니다. 작성하던 코드도 함께 저장되고, 통과하면 목록에서 빠집니다.</p></div></div>
+ ${S.labs.length?S.labs.slice().reverse().map(x=>`<div class="ni"><div><small>${h(x.cn||course(x.lang).name)} · ${h(x.topic)}${C&&C.id===x.id?' · 진행 중':''}</small><p>${h(x.title)}</p></div><button class="sbtn g" onclick="resumeLab('${x.id}')">풀기</button><button class="icon" onclick="delLab('${x.id}')">${I.trash}</button></div>`).join(''):'<p class="note">보관된 실습이 없습니다.</p>'}</section>
+ <section class="panel"><div class="ph">${I.book}<div><h3>개념 노트</h3><p>레슨의 학습 단계 설명이 주제별로 저장됩니다. 같은 주제를 다시 배우면 새 설명으로 바뀝니다.</p></div></div>
+ ${Object.keys(S.cards).length?`<p><b>${Object.keys(S.cards).length}</b>개의 노트가 저장되어 있습니다.</p><details><summary>노트 목록 보기</summary>${Object.keys(S.cards).reverse().map(k=>`<button class="ni nb" onclick="viewNote('${enc(k)}')"><div><small>${h(S.cards[k].cn)}</small><p>${h(S.cards[k].tp)}</p></div>${I.chev}</button>`).join('')}</details>`:'<p class="note">아직 저장된 노트가 없습니다. 레슨을 시작하면 자동으로 저장됩니다.</p>'}</section>
  <section class="panel"><div class="ph">${I.mark}<div><h3>오답 복습</h3><p>틀린 문제가 자동으로 모입니다. 복습에서 맞히면 목록에서 빠지고, 복습을 마치면 하트 1개가 채워집니다.</p></div></div>
  <p><b>${S.notes.length}</b>개의 오답이 저장되어 있습니다.</p>
  <button class="btn" ${S.notes.length?'':'disabled'} onclick="begin({mode:'review',topic:'오답 복습'})">복습 시작</button>
@@ -395,6 +422,13 @@ function customLesson(){
  begin({mode:'custom',ci:$('pc').value,topic:t,lv:+$('pd').value});
 }
 function testGo(){const [ci,u]=$('tc').value.split('|');begin({mode:'test',ci,u:u==null?null:+u,topic:'실력 테스트'})}
+function resumeLab(id){
+ const x=S.labs.find(l=>l.id===id);if(!x)return;
+ if(C&&C.id===id)S.code.lang=x.lang;
+ else{const s=S.code.src[x.lang]??STARTER[x.lang]??'';if(dirty(x.lang,s)&&!confirm('코딩 탭 에디터의 코드를 이 과제 코드로 바꿉니다. 계속할까요?'))return;useChal(x)}
+ go('code');
+}
+function delLab(id){S.labs=S.labs.filter(l=>l.id!==id);save();practice()}
 function delNote(id){S.notes=S.notes.filter(n=>n.id!==id);nOpen=1;save();practice()}
 
 /* ---------- 레슨 엔진 ---------- */
@@ -445,10 +479,14 @@ function mkChal(j,c,topic){
  const t=tested(c);
  if(!j||(t?!(Array.isArray(j.tests)&&j.tests.length):!(Array.isArray(j.req)&&j.req.length)))return null;
  return {title:String(j.title||'과제'),desc:String(j.desc||''),steps:Array.isArray(j.steps)?j.steps.map(String).filter(Boolean):[],starter:String(j.starter||''),hint:String(j.hint||''),
-  tests:t?j.tests.map(x=>({code:String(x.code),expected:String(x.expected)})):null,req:t?null:j.req.map(String),lang:c.id,topic,passed:false};
+  tests:t?j.tests.map(x=>({code:String(x.code),expected:String(x.expected)})):null,req:t?null:j.req.map(String),lang:c.id,cn:c.name,topic,passed:false};
 }
-const dirty=(l,s)=>s.trim()&&s!==(STARTER[l]||'')&&!(C&&C.lang===l&&s===C.starter);
-function useChal(x){C=S.chal=x;S.code.lang=x.lang;S.code.src[x.lang]=x.starter;lastRun=null;save()}
+const dirty=(l,s)=>s.trim()&&s!==(STARTER[l]||'')&&!(C&&C.lang===l&&(s===C.starter||!C.passed&&S.labs.some(x=>x.id===C.id)));
+function stash(){if(C&&!C.passed){const o=S.labs.find(l=>l.id===C.id);if(o)o.src=S.code.src[C.lang]}}
+function keep(x){x.id=x.id||uid();if(!S.labs.some(l=>l.id===x.id)){S.labs.push(x);if(S.labs.length>30)S.labs.shift()}}
+function useChal(x){stash();keep(x);C=S.chal=x;S.code.lang=x.lang;S.code.src[x.lang]=x.src??x.starter;lastRun=null;save()}
+function passChal(x){x.passed=true;S.stat.ch++;addXp(20);S.labs=S.labs.filter(l=>l.id!==x.id);refreshTop()}
+function closeChal(){stash();C=S.chal=null;save();codeTab()}
 function prep(q){
  if(!q||!TL[q.type])return false;
  q.q=String(q.q||'');q.code=String(q.code||'');q.ti=+q.ti||0;
@@ -463,7 +501,8 @@ function prep(q){
 const hm=()=>L&&(L.mode==='lesson'||L.mode==='custom');
 async function begin(o){
  syncHearts();lastBegin=o;
- if(o.mode!=='review'&&!S.key)return settings('먼저 API 키를 입력하세요.');
+ const ls=o.mode==='lesson'||o.mode==='custom',lk=`${o.ci}|${o.topic}|${o.lv}`,sv=ls&&!o.fresh&&S.les[lk];
+ if(o.mode!=='review'&&!S.key&&!sv)return settings('먼저 API 키를 입력하세요.');
  if((o.mode==='lesson'||o.mode==='custom')&&S.hearts<=0)return toast(`하트가 없습니다. 오답 복습을 하거나 약 ${heartWait()}분 뒤에 다시 하세요.`);
  L={...o,q:[],i:0,ok:0,wrong:0,res:[],n:0};
  if(o.mode==='review'){
@@ -472,13 +511,15 @@ async function begin(o){
   L.total=L.q.length;return question();
  }
  const c=course(o.ci),test=o.mode==='test';
- app.innerHTML=`<div class="center"><div class="spin"></div><p class="sub">${h(test?c.name+' 실력 테스트':o.topic)} ${test?'문제':'레슨'}를 만드는 중</p></div>`;
+ app.innerHTML=`<div class="center"><div class="spin"></div><p class="sub">${h(test?(o.exam?c.name+' '+o.topic:c.name+' 실력 테스트'):o.topic)} ${test?'문제를 만드는 중':sv?'레슨을 불러오는 중':'레슨을 만드는 중'}</p></div>`;
  try{
-  const j=await askJSON(test?testPrompt(c,o.u):lessonPrompt(c,o.topic,o.lv),8000);
+  const raw=sv||await askJSON(test?testPrompt(c,o.u):lessonPrompt(c,o.topic,o.lv),8000),j=JSON.parse(JSON.stringify(raw));
   if(!test){
    L.cards=(Array.isArray(j.learn)?j.learn:[]).filter(x=>x&&x.body).map(x=>({title:String(x.title||''),body:String(x.body),code:String(x.code||'')}));
    L.sets=[j.quiz,j.drill].map(a=>(Array.isArray(a)?a:[]).filter(prep));L.lab=mkChal(j.lab,c,o.topic);
    if(!L.cards.length||!L.sets.flat().length)throw new Error('받은 레슨 형식이 올바르지 않습니다.');
+   if(!sv){delete S.les[lk];S.les[lk]=raw;const k=Object.keys(S.les);if(k.length>60)delete S.les[k[0]]}
+   const nk=o.ci+'|'+o.topic;delete S.cards[nk];S.cards[nk]={cn:c.name,tp:o.topic,cards:L.cards};save();
    L.st=0;L.k=0;return card();
   }
   L.q=(j.questions||[]).filter(prep);
@@ -513,7 +554,7 @@ function lab(){
  <div class="qa"><p class="tag">${h(L.topic)} · 실습 과제</p><h3>${h(x.title)}</h3><p class="body">${h(x.desc)}</p>
  ${x.steps.length?`<p class="oh">진행 순서</p><ol class="req">${x.steps.map(t=>`<li>${h(t)}</li>`).join('')}</ol>`:''}
  ${x.req?`<p class="oh">요구사항</p><ul class="req">${x.req.map(t=>`<li>${h(t)}</li>`).join('')}</ul>`:`<p class="oh">테스트 ${x.tests.length}개로 채점</p>`}</div>
- <footer class="foot"><p class="note">코딩 탭에 과제와 시작 코드가 들어갑니다. 통과하면 20 XP를 더 받습니다.</p><div class="fbb"><button class="btn ghost" onclick="end(true)">실습 건너뛰기</button><button class="btn" onclick="labGo()">코딩 탭에서 실습</button></div></footer></div>`;
+ <footer class="foot"><p class="note">코딩 탭에 과제와 시작 코드가 들어갑니다. 통과하면 20 XP를 더 받습니다. 나중에 하면 연습 탭의 실습 보관함에 저장됩니다.</p><div class="fbb"><button class="btn ghost" onclick="keep(L.lab);end(true)">나중에 하기</button><button class="btn" onclick="labGo()">코딩 탭에서 실습</button></div></footer></div>`;
  scrollTo(0,0);
 }
 function labGo(){
@@ -611,7 +652,7 @@ function end(win,go){
   app.innerHTML=`<div class="center"><div class="badge bad">${I.heart}</div><h2>하트를 모두 사용</h2><p class="sub">오답 복습을 마치면 하트 1개가 채워지고, 20분마다 1개씩 다시 채워집니다.</p></div><footer class="foot"><button class="btn" onclick="home()">돌아가기</button></footer>`;
   return;
  }
- const m=L.mode,perfect=!L.wrong;
+ const m=L.mode,perfect=!L.wrong;let title={lesson:'레슨 완료',custom:'레슨 완료',review:'복습 완료',test:'테스트 완료'}[m],fail=0;
  let xp=10+(perfect?5:0),sub=L.topic,extra='',n=L.n||L.total,acc=Math.round(n/(n+L.wrong)*100);
  if(m==='lesson'||m==='custom'){S.stat.lessons++;if(perfect)S.stat.perfect++}
  if(m==='lesson'){const p=S.prog[L.ci]||(S.prog[L.ci]={});p[L.ti]=Math.min(3,(p[L.ti]||0)+1);sub+=` · 레벨 ${p[L.ti]}/3`}
@@ -622,11 +663,12 @@ function end(win,go){
   Object.entries(by).forEach(([ti,a])=>{if(a.every(Boolean)&&c.topics[ti]&&!p[ti])p[ti]=1});
   const sc=L.res.filter(r=>r.ok).length;
   xp=sc*2;acc=Math.round(sc/L.res.length*100);sub=`${L.res.length}문제 중 ${sc}개 정답`;
+  if(L.exam){const ok=sc>=Math.ceil(L.res.length*.8);fail=!ok;title=`${L.u+1}단원 시험 ${ok?'통과':'미통과'}`;sub+=ok?'':` · ${Math.ceil(L.res.length*.8)}개 이상 맞히면 통과`;if(ok){(S.uc[c.id]||(S.uc[c.id]={}))[L.u]=1;xp+=20}}
   extra=`<div class="tres">${c.topics.map((t,i)=>by[i]?`<div class="${by[i].every(Boolean)?'pass':'fail'}">${by[i].every(Boolean)?I.check:I.x}<span>${h(t)}</span></div>`:'').join('')}</div><p class="note">모두 맞힌 주제는 학습 경로에서 완료로 표시됩니다.</p>`;
  }
  addXp(xp);
  if(go){useChal(L.lab);tab='code';codeTab();return toast(`레슨 완료 +${xp} XP · 실습 과제를 풀어 보세요`)}
- app.innerHTML=`<div class="center"><div class="badge">${I.check}</div><h2>${{lesson:'레슨 완료',custom:'레슨 완료',review:'복습 완료',test:'테스트 완료'}[m]}</h2><p class="sub">${h(sub)}</p>
+ app.innerHTML=`<div class="center"><div class="badge ${fail?'bad':''}">${fail?I.x:I.check}</div><h2>${title}</h2><p class="sub">${h(sub)}</p>
  <div class="cards"><div class="card" style="--c:#ca8a04"><small>획득 XP</small><b>${I.bolt}${xp}</b></div>
  <div class="card" style="--c:#16a34a"><small>정확도</small><b>${acc}%</b></div>
  <div class="card" style="--c:#ea580c"><small>연속 학습</small><b>${I.flame}${S.streak}일</b></div></div>${extra}</div>
@@ -723,7 +765,7 @@ function chalHTML(){
  ${C.steps?.length?`<div class="oh">진행 순서</div><ol class="req">${C.steps.map(t=>`<li>${h(t)}</li>`).join('')}</ol>`:''}
  ${C.tests?`<div class="oh">테스트</div><div class="tests">${C.tests.map(t=>`<div class="test"><code>${h(t.code)}</code><span>기대 출력: <code>${h(t.expected)}</code></span></div>`).join('')}</div>`
  :`<div class="oh">요구사항</div><ul class="req">${C.req.map(r=>`<li>${h(r)}</li>`).join('')}</ul><p class="note">AI 코드 검증으로 채점합니다. 요구사항을 모두 채우고 70점 이상이면 통과입니다.</p>`}
- ${hintHTML(C.hint)}<button class="link" onclick="C=S.chal=null;save();codeTab()">과제 닫기</button></section>`;
+ ${hintHTML(C.hint)}<button class="link" onclick="closeChal()">과제 닫기</button></section>`;
 }
 async function getChallenge(){
  const lang=S.code.lang,c=course(lang),lv=+$('cd').value,p=S.prog[c.id]||{},b=$('cg'),cur=$('ed').value;
@@ -766,7 +808,7 @@ async function runTests(){
  }
  const all=pass===C.tests.length;tone(all);
  lastRun={out:rows.map(r=>`${r.t.code} → ${r.ok?'통과':'실패 (기대: '+r.t.expected+', 실제: '+r.got+')'}`).join('\n')};
- if(all&&!C.passed){C.passed=true;S.stat.ch++;addXp(20);refreshTop();toast('과제 통과 +20 XP')}
+ if(all&&!C.passed){passChal(C);toast('과제 통과 +20 XP')}
  save();
  paint(`<section class="panel"><div class="oh">테스트 결과 ${pass} / ${C.tests.length}</div>${rows.map(r=>`<div class="tr ${r.ok?'pass':'fail'}">${r.ok?I.check:I.x}<div><code>${h(r.t.code)}</code><small>기대: ${h(r.t.expected)}${r.ok?'':` · 실제: ${h(r.got)||'(출력 없음)'}`}</small></div></div>`).join('')}${all?'':'<p class="note">실패한 테스트를 확인하거나 AI 코드 검증으로 원인을 찾아보세요.</p>'}</section>`);
  const ch=$('chal');if(ch)ch.innerHTML=chalHTML();
@@ -789,7 +831,7 @@ JSON만 출력: {"score":0~100 정수,"summary":"한 문장 총평","output":"�
   const col=sc>=80?'#16a34a':sc>=50?'#ea580c':'#dc2626',lc={'오류':'#dc2626','주의':'#ea580c','개선':'#2563eb'};
   FIX=String(j.fixed||'');
   let award='';
-  if(cc&&!cc.tests&&j.pass===true&&sc>=70&&!cc.passed){cc.passed=true;S.stat.ch++;addXp(20);refreshTop();save();tone(true);award='<p class="pill" style="align-self:flex-start">과제 통과 +20 XP</p>';const ch=$('chal');if(ch)ch.innerHTML=chalHTML()}
+  if(cc&&!cc.tests&&j.pass===true&&sc>=70&&!cc.passed){passChal(cc);save();tone(true);award='<p class="pill" style="align-self:flex-start">과제 통과 +20 XP</p>';const ch=$('chal');if(ch)ch.innerHTML=chalHTML()}
   paint(`<section class="panel"><div class="rvh"><div class="score" style="--c:${col}">${sc}</div><div><div class="oh">AI 코드 검증</div><p>${h(j.summary)}</p></div></div>${award}
   ${j.output?`<div class="oh">예상 실행 결과</div><pre class="console">${h(j.output)}</pre>`:''}
   ${iss.length?`<div class="oh">발견한 내용</div>${iss.map(x=>`<div class="iss ${+x.line?'ln':''}" style="--c:${lc[x.level]||'#2563eb'}" ${+x.line?`onclick="selLine(${+x.line})"`:''}><span class="lvl">${h(x.level)}</span>${+x.line?`<b>${+x.line}번 줄</b>`:''}<p>${h(x.msg)}</p></div>`).join('')}`:'<p class="note">발견한 문제가 없습니다.</p>'}
@@ -842,6 +884,9 @@ const BADGES=[
  ['과제 해결사','코딩 과제 5개 통과',()=>S.stat.ch>=5],
  ['오답 정복','오답 10개 복습 성공',()=>S.stat.fixed>=10],
  ['주제 마스터','한 주제 레벨 3 달성',()=>Object.values(S.prog).some(p=>Object.values(p).some(v=>v>=3))],
+ ['단원 정복','단원 시험 1회 통과',()=>Object.values(S.uc).some(o=>Object.keys(o).length)],
+ ['게임 엔진 입문','유니티나 언리얼 1단원 시험 통과',()=>S.uc.unity?.[0]||S.uc.unreal?.[0]],
+ ['노트 수집가','개념 노트 20개 모으기',()=>Object.keys(S.cards).length>=20],
  ['과정 완주','한 과정의 모든 주제 완료',()=>courses().some(c=>c.topics.every((_,i)=>(S.prog[c.id]||{})[i]))]
 ];
 function stats(){
@@ -889,8 +934,8 @@ function settings(msg=''){
 }
 function saveSet(){S.key=$('k').value.trim();S.model=$('md').value;S.goal=+$('gl').value;S.sound=$('snd').checked;save();closeModal();if(!L)home()}
 function resetAll(){
- if(!confirm('XP, 연속 학습, 진도, 오답, 배지를 모두 지울까요? API 키, 추가한 과정, 작성한 코드는 남습니다.'))return;
- Object.assign(S,{xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),prog:{},log:{},notes:[],chal:null,stat:{lessons:0,ok:0,ng:0,perfect:0,ch:0,fixed:0}});
+ if(!confirm('XP, 연속 학습, 진도, 오답, 배지를 모두 지울까요? API 키, 추가한 과정, 작성한 코드, 개념 노트, 저장된 레슨, 실습 보관함은 남습니다.'))return;
+ Object.assign(S,{xp:0,streak:0,best:0,lastDay:'',hearts:MAXH,heartTime:Date.now(),prog:{},log:{},notes:[],chal:null,uc:{},stat:{lessons:0,ok:0,ng:0,perfect:0,ch:0,fixed:0}});
  C=null;save();closeModal();home();
 }
 
