@@ -79,7 +79,8 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 .pic img{width:100%;max-height:280px;object-fit:contain;display:block}
 .pic figcaption{align-self:stretch;display:flex;justify-content:space-between;gap:10px;padding:6px 10px;font-size:12px;color:var(--m);background:#fff;border-top:1px solid var(--line)}
 .pic figcaption a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nc .pic{margin:0}.pic figcaption span{display:flex;gap:10px;flex:none}
+.nc .pic{margin:0}.eds{width:100%;height:auto;display:block;background:#fff;font-family:Pretendard,system-ui,sans-serif}
+.pic figcaption b{color:var(--gd)}.pic figcaption em{font-style:normal}.pic figcaption a{flex:none}.pic figcaption span{display:flex;gap:10px;flex:none}
 .dot.ext:not(.lock){background:#fff;color:var(--c);border:3px dashed var(--c);box-shadow:none}
 .lbl small{font-size:12px;font-weight:500;color:var(--m)}
 .uh .icon{padding:2px}.uh .icon svg{width:16px;height:16px}
@@ -424,8 +425,8 @@ function delUnit(){
  S.ext[c.id].pop();if(S.uc[c.id])delete S.uc[c.id][k];save();learn();
 }
 function viewNote(k){
- const n=S.cards[decodeURIComponent(k)];if(!n)return;
- modal(`<small class="note">${h(n.cn)} · 개념 노트</small><h3>${h(n.tp)}</h3>${n.cards.map(x=>`<div class="nc"><b>${h(x.title)}</b><p>${h(x.body)}</p>${x.pic?.v?`<figure class="pic">${picHTML(x.pic)}</figure>`:''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>`).join('')}<button class="btn" onclick="closeModal()">닫기</button>`);
+ const n=S.cards[decodeURIComponent(k)],e=decodeURIComponent(k).split('|')[0];if(!n)return;
+ modal(`<small class="note">${h(n.cn)} · 개념 노트</small><h3>${h(n.tp)}</h3>${n.cards.map(x=>`<div class="nc"><b>${h(x.title)}</b><p>${h(x.body)}</p>${ENG[e]?edFig(e,x):x.pic?.v?`<figure class="pic">${picHTML(x.pic)}</figure>`:''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>`).join('')}<button class="btn" onclick="closeModal()">닫기</button>`);
 }
 function setCourse(id){S.course=id;save();learn()}
 function nodeMenu(i){
@@ -532,11 +533,11 @@ ${c.ai||''}
    img 규칙: 에디터 화면, 창, 컴포넌트, 장치, 실행 결과 화면처럼 눈에 보이는 대상이 있는 카드에만 위키미디어 공용에서 찾을 영어 검색어 1~2개를 구체적인 것부터 넣는다. 각 검색어의 첫 단어는 반드시 Unity, Unreal, HTML, CSS, Python, JavaScript 같은 핵심 이름으로 쓴다(예: ["Unity Inspector Rigidbody","Unity editor"]). 문법, 개념, 코드 구조, 자주 하는 실수처럼 사진으로 보여 줄 대상이 없는 카드는 빈 배열로 둔다. 첫 카드는 이 개념이 왜 필요한지, 마지막 카드는 자주 하는 실수를 다룬다.
 2. quiz: learn에서 설명한 내용을 확인하는 문제 3개. 유형은 mc 2개, fill 1개.
 3. drill: 코드를 직접 다루는 연습 문제 3개. 유형은 input 1개, order 1개, fill이나 mc 1개이고 quiz보다 조금 어렵게 한다.
-4. lab: 배운 내용으로 직접 만들어 보는 실습 과제 1개.
+${UIK[c.id]?`   ui 규칙: 카드 내용이 에디터의 특정 창과 관련되면 그 창 이름을 다음 중 하나로 ui에 넣는다: ${UIK[c.id]}. 관련 창이 없으면 빈 문자열로 둔다.\n`:''}4. lab: 배운 내용으로 직접 만들어 보는 실습 과제 1개.
 ${labSpec(c)}
 문제 규칙:
 ${RULES}
-JSON만 출력하고 다른 글은 쓰지 않는다: {"learn":[{"title":"","body":"","code":"","img":[""]}],"quiz":[문제 객체],"drill":[문제 객체],"lab":{실습 과제}}`;
+JSON만 출력하고 다른 글은 쓰지 않는다: {"learn":[{"title":"","body":"","code":"","img":[""]${UIK[c.id]?',"ui":""':''}}],"quiz":[문제 객체],"drill":[문제 객체],"lab":{실습 과제}}`;
 const testPrompt=(c,u)=>`너는 코딩 실력 테스트 출제자다.
 과정: ${c.name}${u!=null?` ${u+1}단원 ${c.units[u][0]}`:''}
 ${c.ai||''}
@@ -585,7 +586,7 @@ async function begin(o){
  try{
   const raw=sv||await askJSON(test?testPrompt(c,o.u):lessonPrompt(c,o.topic,o.lv),8000),j=JSON.parse(JSON.stringify(raw));
   if(!test){
-   L.cards=(Array.isArray(j.learn)?j.learn:[]).filter(x=>x&&x.body).map(x=>({title:String(x.title||''),body:String(x.body),code:String(x.code||''),img:(Array.isArray(x.img)?x.img:[]).map(String).filter(Boolean).slice(0,2)}));
+   L.cards=(Array.isArray(j.learn)?j.learn:[]).filter(x=>x&&x.body).map(x=>({title:String(x.title||''),body:String(x.body),code:String(x.code||''),img:(Array.isArray(x.img)?x.img:[]).map(String).filter(Boolean).slice(0,2),ui:String(x.ui||'').trim().toLowerCase()}));
    L.sets=[j.quiz,j.drill].map(a=>(Array.isArray(a)?a:[]).filter(prep));L.lab=mkChal(j.lab,c,o.topic);
    if(!L.cards.length||!L.sets.flat().length)throw new Error('받은 레슨 형식이 올바르지 않습니다.');
    if(!sv){delete S.les[lk];S.les[lk]=raw;const k=Object.keys(S.les);if(k.length>60)delete S.les[k[0]]}
@@ -605,9 +606,33 @@ const stgHTML=()=>hm()?`<div class="stg">${STG.map((t,k)=>`<span class="${k<L.st
 function card(){
  const k=L.k,x=L.cards[k],n=L.cards.length;
  app.innerHTML=`<div class="lesson"><div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${(k+1)/n*100}%"></i></div><span class="mtag">${k+1} / ${n}</span></div>${stgHTML()}
- <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${S.pics&&!x.nopic&&(x.pic?.v||x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>
+ <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${ENG[L.ci]?S.pics?edFig(L.ci,x):'':S.pics&&!x.nopic&&(x.pic?.v||x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>
  <footer class="foot"><div class="fbb">${k?'<button class="btn ghost" onclick="L.k--;card()">이전</button>':''}<button class="btn" onclick="cardNext()">${k<n-1?'다음':'문제 풀기'}</button></div></footer></div>`;
  scrollTo(0,0);if($('pic'))loadPic(x);
+}
+const ENG={
+ unity:{n:'유니티 에디터',q:'Unity 6',L:[[['toolbar'],0,0,640,28,['Toolbar'],'bar'],[['hierarchy'],0,28,150,212,['Hierarchy'],'list'],[['scene','game'],150,28,330,212,['Scene','Game'],'view'],[['inspector'],480,28,160,332,['Inspector'],'form'],[['project','console'],0,240,480,120,['Project','Console'],'grid']]},
+ unreal:{n:'언리얼 에디터',q:'Unreal Engine 5',L:[[['toolbar'],0,0,640,30,['Toolbar'],'bar'],[['viewport'],0,30,470,240,['Viewport'],'view'],[['outliner'],470,30,170,120,['Outliner'],'list'],[['details'],470,150,170,210,['Details'],'form'],[['content','log'],0,270,470,90,['Content Drawer','Output Log'],'grid']],
+  B:[[['toolbar'],0,0,640,30,['Toolbar'],'bar'],[['components'],0,30,150,110,['Components'],'list'],[['mybp'],0,140,150,220,['My Blueprint'],'list'],[['graph'],150,30,330,330,['Event Graph'],'graph'],[['bpdetails'],480,30,160,330,['Details'],'form']]}
+};
+const UIK={unity:'hierarchy, scene, game, inspector, project, console, toolbar',unreal:'viewport, outliner, details, content, log, toolbar, graph(블루프린트 이벤트 그래프), mybp(My Blueprint 패널), components(블루프린트 Components 패널), bpdetails(블루프린트 에디터의 Details)'};
+function edSVG(e,f){
+ const E=ENG[e],L=E.B&&E.B.some(p=>p[0].includes(f)&&p[0][0]!=='toolbar')?E.B:E.L;
+ return `<svg viewBox="0 0 640 360" class="eds">${L.map(([k,x,y,w,ht,t,d])=>{
+  const on=k.includes(f),c=on?'#16a34a':'#cbd5e1',X=x+10,Y=y+26,W=w-20,H=ht-32;let g='';
+  if(d==='bar')g=`<path d="M${x+w/2-6} ${y+8}l12 7-12 7z" fill="${c}"/>`+[0,1,2].map(i=>`<rect x="${x+12+i*20}" y="${y+9}" width="14" height="10" rx="3" fill="${c}"/>`).join('');
+  else if(d==='list')for(let i=0;i*18<H-6;i++)g+=`<rect x="${X+(i%3?12:0)}" y="${Y+i*18}" width="${W*[.7,.5,.6][i%3]}" height="7" rx="3.5" fill="${c}"/>`;
+  else if(d==='form')for(let i=0;i*22<H-8;i++)g+=`<rect x="${X}" y="${Y+i*22}" width="${W*.32}" height="7" rx="3.5" fill="${c}"/><rect x="${X+W*.42}" y="${Y+i*22-3}" width="${W*.58}" height="13" rx="4" fill="none" stroke="${c}"/>`;
+  else if(d==='grid')for(let i=0;(i%Math.floor(W/44))*44+40<=W&&Math.floor(i/Math.floor(W/44))*44+40<=H;i++)g+=`<rect x="${X+(i%Math.floor(W/44))*44}" y="${Y+Math.floor(i/Math.floor(W/44))*44}" width="36" height="36" rx="6" fill="${c}" opacity=".6"/>`;
+  else if(d==='view'){const cx=x+w/2,cy=y+ht*.58;g=`<path d="M${X} ${cy+30}H${X+W}" stroke="${c}"/>`+[-2,-1,0,1,2].map(i=>`<path d="M${cx+i*30} ${cy+30}L${cx+i*90} ${y+ht-6}" stroke="${c}"/>`).join('')+`<path d="M${cx} ${cy-34}l30 15-30 15-30-15z" fill="${c}"/><path d="M${cx-30} ${cy-19}l30 15v34l-30-15z" fill="${c}" opacity=".75"/><path d="M${cx+30} ${cy-19}l-30 15v34l30-15z" fill="${c}" opacity=".5"/>`}
+  else if(d==='graph')g=[[X+10,Y+30,'Event BeginPlay'],[X+W/2+5,Y+70,'Print String'],[X+20,Y+170,'Branch']].map(([a,b,n],i)=>`<rect x="${a}" y="${b}" width="130" height="58" rx="8" fill="#fff" stroke="${c}" stroke-width="1.5"/><rect x="${a}" y="${b}" width="130" height="18" rx="8" fill="${c}"/><text x="${a+8}" y="${b+13}" font-size="10" fill="#fff" font-weight="700">${n}</text>`).join('')+`<path d="M${X+140} ${Y+45}C${X+180} ${Y+45} ${X+W/2-30} ${Y+85} ${X+W/2+5} ${Y+85}" fill="none" stroke="${c}" stroke-width="2"/>`;
+  return `<g><rect x="${x+1}" y="${y+1}" width="${w-2}" height="${ht-2}" rx="6" fill="${on?'#f0fdf4':'#f8fafc'}" stroke="${on?'#16a34a':'#e2e8f0'}" stroke-width="${on?3:1.5}"/>${d==='bar'?'':`<text x="${x+10}" y="${y+17}" font-size="11">${t.map((n,i)=>`<tspan dx="${i?12:0}" fill="${on&&k[i]===f?'#15803d':'#64748b'}" font-weight="${on&&k[i]===f?800:500}">${n}</tspan>`).join('')}</text>`}${g}</g>`}).join('')}</svg>`;
+}
+function edFig(e,x){
+ if(!ENG[e]||!x.ui&&!x.img?.length)return '';
+ const k=ENG[e].B?.concat(ENG[e].L).find(p=>p[0].includes(x.ui))||ENG[e].L.find(p=>p[0].includes(x.ui)),nm=k?k[5][k[0].indexOf(x.ui)]:'';
+ const q=x.img?.[0]||`${ENG[e].q} ${nm||'editor'}`;
+ return `<figure class="pic">${k?edSVG(e,x.ui):''}<figcaption><em>${k?`${ENG[e].n} 기본 배치 · <b>${h(nm)}</b> 창`:''}</em><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}" target="_blank" rel="noopener">실제 화면 검색</a></figcaption></figure>`;
 }
 const PIC={};
 async function findPic(qs){
