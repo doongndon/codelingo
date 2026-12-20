@@ -137,7 +137,16 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 .pass{background:#f0fdf4;color:var(--gd)}.fail{background:#fef2f2;color:#b91c1c}
 .edwrap{display:flex;border-radius:12px;overflow:hidden;background:#0f172a;height:300px;resize:vertical}
 .gut{margin:0;padding:14px 8px 40px 12px;color:#475569;text-align:right;overflow:hidden;background:#0b1222;border-radius:0;user-select:none;min-width:42px}
-#ed{flex:1;border:0;outline:0;resize:none;background:transparent;color:#e2e8f0;padding:14px;font:14px/1.6 var(--mono);white-space:pre;tab-size:4}
+.edbox{position:relative;flex:1;min-width:0}
+.hlp,#ed{position:absolute;inset:0;margin:0;padding:14px;border:0;border-radius:0;background:transparent;font:14px/1.6 var(--mono);white-space:pre;tab-size:4}
+.hlp{color:#e2e8f0;overflow:hidden;pointer-events:none}
+#ed{width:100%;height:100%;outline:0;resize:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:#e2e8f0;overflow:auto}
+#ed::selection{background:rgba(148,163,184,.35)}
+pre i,.mono i,.tile i{font-style:normal}
+.yk{color:#c4b5fd}.ys{color:#86efac}.yc{color:#64748b}.yn{color:#fdba74}.yf{color:#7dd3fc}.yt{color:#f9a8d4}
+.opt .yk,.tile .yk,.foot pre .yk{color:#7c3aed}.opt .ys,.tile .ys,.foot pre .ys{color:#15803d}.opt .yc,.tile .yc,.foot pre .yc{color:#94a3b8}
+.opt .yn,.tile .yn,.foot pre .yn{color:#c2410c}.opt .yf,.tile .yf,.foot pre .yf{color:#0369a1}.opt .yt,.tile .yt,.foot pre .yt{color:#be185d}
+.tile.gone i{color:transparent!important}
 .oh{font-size:13px;font-weight:700;color:var(--m)}
 .console{font-size:13.5px;white-space:pre-wrap;max-height:320px;overflow:auto}
 .err{color:#fca5a5}.dim{color:#64748b}
@@ -191,6 +200,22 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 .box .chk{display:flex;align-items:center;gap:8px;color:var(--t);font-size:14px}
 .warn{color:#b91c1c;font-size:14px;font-weight:600}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw}
+@media(min-width:900px){
+#app{max-width:1180px}
+#app:has(>.nav){display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+#app>.top{grid-column:1/-1;height:58px;padding:0 24px}
+#app>.nav{grid-column:1;grid-row:2;position:sticky;top:58px;height:calc(100vh - 58px);flex-direction:column;gap:4px;padding:16px 12px;border-top:0;border-right:1px solid var(--line)}
+.nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:12px;font-size:15px}
+.nav button:hover{background:#f9fafb}.nav button.on{background:#f0fdf4}
+.main{grid-column:2;grid-row:2;width:100%;max-width:860px;padding:28px 36px 48px}
+.lt,.stg,.qa,.foot{padding-left:max(20px,calc(50% - 400px));padding-right:max(20px,calc(50% - 400px))}
+.qa{padding-top:16px}.qa h3{font-size:24px}
+.edwrap{height:440px}
+.grid{grid-template-columns:repeat(6,1fr)}
+.badges{grid-template-columns:repeat(4,1fr)}
+.msgs{max-height:60vh}
+.toast{bottom:32px}
+}
 </style>
 </head>
 <body>
@@ -295,6 +320,8 @@ const unitOf=(c,i)=>{let n=0;return c.units?c.units.findIndex(u=>(n+=u[1].length
 const uIdx=(c,u)=>{if(u==null)return c.topics.map((_,i)=>i);const s=c.units.slice(0,u).reduce((a,x)=>a+x[1].length,0);return c.units[u][1].map((_,k)=>s+k)};
 const curU=c=>{const p=S.prog[c.id]||{},i=c.topics.findIndex((_,j)=>!p[j]);return i<0?0:unitOf(c,i)};
 const testOpts=()=>courses().map(c=>c.units?`<optgroup label="${h(c.name)}">${c.units.map((u,k)=>`<option value="${c.id}|${k}" ${c.id===S.course&&k===curU(c)?'selected':''}>${h(c.name)} ${k+1}단원 · ${h(u[0])}</option>`).join('')}</optgroup>`:`<option value="${c.id}" ${c.id===S.course?'selected':''}>${h(c.name)}</option>`).join('');
+const KW=new Set('if else elif for foreach while do return def class import from as in not and or is None True False null true false undefined let const var function new this self public private protected static void int float double bool string char auto using namespace struct enum override virtual switch case break continue try catch except finally raise throw await async yield lambda with pass super base nullptr include'.split(' '));
+const hl=src=>String(src).replace(/(\/\/[^\n]*|#(?= |$)[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(<\/?[A-Za-z][\w-]*|\/?>)|(\b\d+(?:\.\d+)?f?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|([\s\S])/gm,(m,c,st,t,n,f,w,o)=>c?`<i class="yc">${h(c)}</i>`:st?`<i class="ys">${h(st)}</i>`:t?`<i class="yt">${h(t)}</i>`:n?`<i class="yn">${m}</i>`:f?`<i class="yf">${m}</i>`:w?KW.has(w)?`<i class="yk">${w}</i>`:/^[A-Z]{2,}/.test(w)&&w.length>3&&w===w.toUpperCase()?`<i class="yk">${w}</i>`:w:h(o));
 const enc=s=>encodeURIComponent(s).replace(/'/g,'%27');
 const hintHTML=t=>t?`<button class="hint" id="hb" onclick="showHint()">${I.bulb}힌트 보기</button><p class="hintx" id="hx" hidden>${h(t)}</p>`:'';
 function showHint(){$('hx').hidden=false;$('hb').remove()}
@@ -398,7 +425,7 @@ function delUnit(){
 }
 function viewNote(k){
  const n=S.cards[decodeURIComponent(k)];if(!n)return;
- modal(`<small class="note">${h(n.cn)} · 개념 노트</small><h3>${h(n.tp)}</h3>${n.cards.map(x=>`<div class="nc"><b>${h(x.title)}</b><p>${h(x.body)}</p>${x.pic?.v?`<figure class="pic">${picHTML(x.pic)}</figure>`:''}${x.code?`<pre>${h(x.code)}</pre>`:''}</div>`).join('')}<button class="btn" onclick="closeModal()">닫기</button>`);
+ modal(`<small class="note">${h(n.cn)} · 개념 노트</small><h3>${h(n.tp)}</h3>${n.cards.map(x=>`<div class="nc"><b>${h(x.title)}</b><p>${h(x.body)}</p>${x.pic?.v?`<figure class="pic">${picHTML(x.pic)}</figure>`:''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>`).join('')}<button class="btn" onclick="closeModal()">닫기</button>`);
 }
 function setCourse(id){S.course=id;save();learn()}
 function nodeMenu(i){
@@ -479,6 +506,8 @@ const RULES=`- mc: 개념이나 코드 실행 결과를 묻는 4지선다. optio
 - code는 필요 없으면 빈 문자열.
 - hint는 정답을 직접 말하지 않는 한 문장, explain은 정답 이유를 2문장 이내로 쓴다.
 - 코드는 실제로 실행되는 정확한 코드여야 하고, 정답은 하나로만 정해져야 한다.
+- 보기가 코드이면 실제로 작성하는 모양대로 줄바꿈(\\n)과 들여쓰기를 넣고, 한 보기는 6줄 이내로 쓴다. 네 보기에 같은 긴 코드를 반복하지 말고, 공통 부분은 code에 두고 보기에는 달라지는 부분만 쓴다.
+- 오답 보기는 학습자가 실제로 자주 하는 실수로 만들고, 정답과 길이와 모양을 비슷하게 해서 겉모양만 보고 정답을 고를 수 없게 한다.
 문제 객체 형식: {"type":"mc","q":"","code":"","options":["","","",""],"answer":0,"hint":"","explain":""} / fill은 mc와 같은 형식 / {"type":"input","q":"","code":"","answers":[""],"hint":"","explain":""} / {"type":"order","q":"","lines":["",""],"hint":"","explain":""}`;
 const tested=c=>['py','js'].includes(RUN[c.id]);
 const labSpec=c=>(tested(c)?`학습자가 함수 하나를 작성하는 짧은 과제다.
@@ -576,7 +605,7 @@ const stgHTML=()=>hm()?`<div class="stg">${STG.map((t,k)=>`<span class="${k<L.st
 function card(){
  const k=L.k,x=L.cards[k],n=L.cards.length;
  app.innerHTML=`<div class="lesson"><div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${(k+1)/n*100}%"></i></div><span class="mtag">${k+1} / ${n}</span></div>${stgHTML()}
- <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${S.pics&&!x.nopic&&(x.pic?.v||x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${h(x.code)}</pre>`:''}</div>
+ <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${S.pics&&!x.nopic&&(x.pic?.v||x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>
  <footer class="foot"><div class="fbb">${k?'<button class="btn ghost" onclick="L.k--;card()">이전</button>':''}<button class="btn" onclick="cardNext()">${k<n-1?'다음':'문제 풀기'}</button></div></footer></div>`;
  scrollTo(0,0);if($('pic'))loadPic(x);
 }
@@ -634,10 +663,10 @@ function question(){
   do p=shuffle(q.lines.map((_,k)=>k));while(n++<10&&p.every((v,k)=>q.lines[v]===q.lines[k]));
   L.pool=p;
  }
- const code=q.code?`<pre>${t==='fill'?h(q.code).split('___').join('<span class="blank">___</span>'):h(q.code)}</pre>`:'';
+ const code=q.code?`<pre>${t==='fill'?hl(q.code).split('___').join('<span class="blank">___</span>'):hl(q.code)}</pre>`:'',mono=t==='fill'||q.options?.some(o=>/[<>{}();=]|\n/.test(o));
  const body=t==='order'?'<div class="ans" id="ans"></div><div class="pool" id="pool"></div>'
   :t==='input'?`<input class="field inp" id="ia" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 입력하세요" oninput="$('chk').disabled=!this.value.trim()">`
-  :`<div class="opts">${q.options.map((o,k)=>`<button class="opt ${t==='fill'?'mono':''}" onclick="pick(${k})"><kbd>${k+1}</kbd><span>${h(o)}</span></button>`).join('')}</div>`;
+  :`<div class="opts">${q.options.map((o,k)=>`<button class="opt ${mono?'mono':''}" onclick="pick(${k})"><kbd>${k+1}</kbd><span>${mono?hl(o):h(o)}</span></button>`).join('')}</div>`;
  const pct=Math.min(100,(L.mode==='test'?L.i:L.ok)/L.total*100);
  app.innerHTML=`<div class="lesson">
  <div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div>${hm()?`<span class="st ht">${I.heart}${S.hearts}</span>`:`<span class="mtag">${L.mode==='test'?`${L.i+1} / ${L.total}`:'오답 복습'}</span>`}</div>${stgHTML()}
@@ -655,8 +684,8 @@ function pick(k){
 }
 function renderOrder(){
  const q=L.q[L.i];
- $('ans').innerHTML=L.pick.map((v,k)=>`<button class="tile" onclick="unpick(${k})">${h(q.lines[v])}</button>`).join('');
- $('pool').innerHTML=L.pool.map(v=>`<button class="tile ${L.pick.includes(v)?'gone':''}" onclick="put(${v})">${h(q.lines[v])}</button>`).join('');
+ $('ans').innerHTML=L.pick.map((v,k)=>`<button class="tile" onclick="unpick(${k})">${hl(q.lines[v])}</button>`).join('');
+ $('pool').innerHTML=L.pool.map(v=>`<button class="tile ${L.pick.includes(v)?'gone':''}" onclick="put(${v})">${hl(q.lines[v])}</button>`).join('');
  $('chk').disabled=L.pick.length!==q.lines.length;
 }
 function put(v){if(!L.done&&!L.pick.includes(v)){L.pick.push(v);renderOrder()}}
@@ -692,7 +721,7 @@ function check(){
  const ht=document.querySelector('.lt .ht');if(ht)ht.innerHTML=I.heart+S.hearts;
  const f=$('foot');f.className='foot '+(ok?'good':'bad');
  f.innerHTML=`<div class="fbh">${ok?I.check:I.x}<b>${ok?PRAISE[Math.random()*PRAISE.length|0]:'오답'}</b></div>
- ${ok?'':`<p><b>정답</b></p><pre>${h(L.right)}</pre>`}${q.explain?`<p>${h(q.explain)}</p>`:''}<div id="more"></div>
+ ${ok?'':`<p><b>정답</b></p><pre>${q.type==='mc'&&!/[<>{}();=]|\n/.test(L.right)?h(L.right):hl(L.right)}</pre>`}${q.explain?`<p>${h(q.explain)}</p>`:''}<div id="more"></div>
  <div class="fbb"><button class="btn ghost" id="mb" onclick="more()">AI에게 더 묻기</button><button class="btn" onclick="next()">계속</button></div>`;
 }
 async function more(){
@@ -787,7 +816,7 @@ function codeTab(){
  <div class="row"><input id="ct" class="field" placeholder="과제 주제 (비우면 배운 주제 중에서)"><button class="sbtn b" id="cg" onclick="getChallenge()">${I.trophy}과제 받기</button></div></section>
  <div id="chal">${chalHTML()}</div>
  <section class="panel">
- <div class="edwrap"><pre class="gut" id="gut"></pre><textarea id="ed" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off">${h(src)}</textarea></div>
+ <div class="edwrap"><pre class="gut" id="gut"></pre><div class="edbox"><pre class="hlp" id="hlp" aria-hidden="true"></pre><textarea id="ed" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off">${h(src)}</textarea></div></div>
  ${run&&run!=='html'?`<textarea id="sin" class="field" rows="2" placeholder="입력값: ${run==='py'?'input()':'prompt()'}에 한 줄씩 차례로 들어갑니다">${h(S.code.stdin)}</textarea>`:''}
  <div class="row">${run?`<button class="sbtn g" onclick="runCode()">${I.play}${run==='html'?'미리보기':'실행'}</button>`:''}${tested?`<button class="sbtn g" onclick="runTests()">${I.check}테스트 실행</button>`:''}<button class="sbtn b" id="rv" onclick="reviewCode()">${I.check}AI 코드 검증</button><button class="sbtn" onclick="resetCode()">초기화</button></div>
  </section><div id="out"></div>`);
@@ -795,11 +824,11 @@ function codeTab(){
  if(run==='py'&&!pyW)runPy('','');
 }
 function edInit(){
- const e=$('ed'),g=$('gut'),si=$('sin');
- const up=()=>{g.textContent=Array.from({length:e.value.split('\n').length},(_,i)=>i+1).join('\n')};
+ const e=$('ed'),g=$('gut'),si=$('sin'),hp=$('hlp');
+ const up=()=>{g.textContent=Array.from({length:e.value.split('\n').length},(_,i)=>i+1).join('\n');hp.innerHTML=hl(e.value)+'\n'};
  up();
  e.oninput=()=>{up();lastRun=null;S.code.src[S.code.lang]=e.value;saveSoon()};
- e.onscroll=()=>{g.scrollTop=e.scrollTop};
+ e.onscroll=()=>{g.scrollTop=hp.scrollTop=e.scrollTop;hp.scrollLeft=e.scrollLeft};
  e.onkeydown=ev=>{
   const s=e.selectionStart;
   if(ev.key==='Tab'){ev.preventDefault();e.setRangeText('    ',s,e.selectionEnd,'end');e.oninput()}
@@ -900,7 +929,7 @@ JSON만 출력: {"score":0~100 정수,"summary":"한 문장 총평","output":"�
   paint(`<section class="panel"><div class="rvh"><div class="score" style="--c:${col}">${sc}</div><div><div class="oh">AI 코드 검증</div><p>${h(j.summary)}</p></div></div>${award}
   ${j.output?`<div class="oh">예상 실행 결과</div><pre class="console">${h(j.output)}</pre>`:''}
   ${iss.length?`<div class="oh">발견한 내용</div>${iss.map(x=>`<div class="iss ${+x.line?'ln':''}" style="--c:${lc[x.level]||'#2563eb'}" ${+x.line?`onclick="selLine(${+x.line})"`:''}><span class="lvl">${h(x.level)}</span>${+x.line?`<b>${+x.line}번 줄</b>`:''}<p>${h(x.msg)}</p></div>`).join('')}`:'<p class="note">발견한 문제가 없습니다.</p>'}
-  ${FIX&&FIX.trim()!==code.trim()?`<div class="oh">고친 코드</div><pre class="console">${h(FIX)}</pre><button class="sbtn" style="align-self:flex-start" onclick="applyFix()">에디터에 적용</button>`:''}</section>`);
+  ${FIX&&FIX.trim()!==code.trim()?`<div class="oh">고친 코드</div><pre class="console">${hl(FIX)}</pre><button class="sbtn" style="align-self:flex-start" onclick="applyFix()">에디터에 적용</button>`:''}</section>`);
  }catch(e){paint(`<section class="panel"><p class="warn">${h(e.message)}</p></section>`)}
  if($('rv'))$('rv').disabled=false;
 }
@@ -908,8 +937,8 @@ function applyFix(){if(confirm('에디터 코드를 고친 코드로 바꿀까�
 
 /* ---------- 튜터 탭 ---------- */
 function md(s){
- return h(s).split('```').map((p,i)=>i%2?`<pre>${p.replace(/^[\w#+.-]*\n/,'')}</pre>`
-  :p.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} (.+)$/gm,'<b>$1</b>').replace(/\n/g,'<br>')).join('');
+ return String(s).split('```').map((p,i)=>i%2?`<pre>${hl(p.replace(/^[\w#+.-]*\n/,''))}</pre>`
+  :h(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} (.+)$/gm,'<b>$1</b>').replace(/\n/g,'<br>')).join('');
 }
 function tutor(){
  const c=course(S.course);
