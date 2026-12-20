@@ -79,7 +79,7 @@ summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--m)}
 .pic img{width:100%;max-height:280px;object-fit:contain;display:block}
 .pic figcaption{align-self:stretch;display:flex;justify-content:space-between;gap:10px;padding:6px 10px;font-size:12px;color:var(--m);background:#fff;border-top:1px solid var(--line)}
 .pic figcaption a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nc .pic{margin:0}
+.nc .pic{margin:0}.pic figcaption span{display:flex;gap:10px;flex:none}
 .dot.ext:not(.lock){background:#fff;color:var(--c);border:3px dashed var(--c);box-shadow:none}
 .lbl small{font-size:12px;font-weight:500;color:var(--m)}
 .uh .icon{padding:2px}.uh .icon svg{width:16px;height:16px}
@@ -398,7 +398,7 @@ function delUnit(){
 }
 function viewNote(k){
  const n=S.cards[decodeURIComponent(k)];if(!n)return;
- modal(`<small class="note">${h(n.cn)} · 개념 노트</small><h3>${h(n.tp)}</h3>${n.cards.map(x=>`<div class="nc"><b>${h(x.title)}</b><p>${h(x.body)}</p>${x.pic?`<figure class="pic">${picHTML(x.pic)}</figure>`:''}${x.code?`<pre>${h(x.code)}</pre>`:''}</div>`).join('')}<button class="btn" onclick="closeModal()">닫기</button>`);
+ modal(`<small class="note">${h(n.cn)} · 개념 노트</small><h3>${h(n.tp)}</h3>${n.cards.map(x=>`<div class="nc"><b>${h(x.title)}</b><p>${h(x.body)}</p>${x.pic?.v?`<figure class="pic">${picHTML(x.pic)}</figure>`:''}${x.code?`<pre>${h(x.code)}</pre>`:''}</div>`).join('')}<button class="btn" onclick="closeModal()">닫기</button>`);
 }
 function setCourse(id){S.course=id;save();learn()}
 function nodeMenu(i){
@@ -499,7 +499,8 @@ const lessonPrompt=(c,t,lv)=>`너는 코딩 학습 앱의 레슨 작가다. 학�
 난이도: ${LV[lv]}
 ${c.ai||''}
 다음 네 부분을 한국어로 만든다.
-1. learn: 개념 설명 카드 3~4장. 각 카드는 title(15자 이내), body(3~5문장의 쉬운 설명), code(짧은 예시 코드, 없으면 빈 문자열), img(이 카드 내용을 실제로 보여 주는 사진·화면 캡처·도식을 위키미디어 공용에서 찾을 영어 검색어 1~2개, 구체적인 것부터. 예: ["Unity Inspector Rigidbody","Unity editor"]. 그림이 도움이 안 되는 카드는 빈 배열)다. 첫 카드는 이 개념이 왜 필요한지, 마지막 카드는 자주 하는 실수를 다룬다.
+1. learn: 개념 설명 카드 3~4장. 각 카드는 title(15자 이내), body(3~5문장의 쉬운 설명), code(짧은 예시 코드, 없으면 빈 문자열), img(사진 검색어, 아래 규칙)다.
+   img 규칙: 에디터 화면, 창, 컴포넌트, 장치, 실행 결과 화면처럼 눈에 보이는 대상이 있는 카드에만 위키미디어 공용에서 찾을 영어 검색어 1~2개를 구체적인 것부터 넣는다. 각 검색어의 첫 단어는 반드시 Unity, Unreal, HTML, CSS, Python, JavaScript 같은 핵심 이름으로 쓴다(예: ["Unity Inspector Rigidbody","Unity editor"]). 문법, 개념, 코드 구조, 자주 하는 실수처럼 사진으로 보여 줄 대상이 없는 카드는 빈 배열로 둔다. 첫 카드는 이 개념이 왜 필요한지, 마지막 카드는 자주 하는 실수를 다룬다.
 2. quiz: learn에서 설명한 내용을 확인하는 문제 3개. 유형은 mc 2개, fill 1개.
 3. drill: 코드를 직접 다루는 연습 문제 3개. 유형은 input 1개, order 1개, fill이나 mc 1개이고 quiz보다 조금 어렵게 한다.
 4. lab: 배운 내용으로 직접 만들어 보는 실습 과제 1개.
@@ -575,7 +576,7 @@ const stgHTML=()=>hm()?`<div class="stg">${STG.map((t,k)=>`<span class="${k<L.st
 function card(){
  const k=L.k,x=L.cards[k],n=L.cards.length;
  app.innerHTML=`<div class="lesson"><div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${(k+1)/n*100}%"></i></div><span class="mtag">${k+1} / ${n}</span></div>${stgHTML()}
- <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${S.pics&&(x.pic||x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${h(x.code)}</pre>`:''}</div>
+ <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${S.pics&&!x.nopic&&(x.pic?.v||x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${h(x.code)}</pre>`:''}</div>
  <footer class="foot"><div class="fbb">${k?'<button class="btn ghost" onclick="L.k--;card()">이전</button>':''}<button class="btn" onclick="cardNext()">${k<n-1?'다음':'문제 풀기'}</button></div></footer></div>`;
  scrollTo(0,0);if($('pic'))loadPic(x);
 }
@@ -584,21 +585,24 @@ async function findPic(qs){
  for(const q of qs){
   if(!PIC[q])try{
    const r=await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q,gsrnamespace:6,gsrlimit:8,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:640,iiextmetadatafilter:'Artist|LicenseShortName'})),j=await r.json();
+   const w=q.toLowerCase().split(/[^a-z0-9#+]+/).filter(x=>x.length>1);
+   const fit=t=>{t=String(t).toLowerCase();return t.includes(w[0])&&(w.length<3||w.slice(1).some(x=>t.includes(x)))};
    PIC[q]=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0],m=i?.extmetadata||{};
-    return i&&/^image\/(png|jpeg|gif|webp|svg)/.test(i.mime)&&{src:i.thumburl||i.url,page:i.descriptionurl,by:(m.Artist?.value||'').replace(/<[^>]*>/g,'').trim().slice(0,60),lic:m.LicenseShortName?.value||''}}).filter(Boolean).slice(0,5);
+    return i&&fit(p.title)&&/^image\/(png|jpeg|gif|webp|svg)/.test(i.mime)&&{src:i.thumburl||i.url,page:i.descriptionurl,by:(m.Artist?.value||'').replace(/<[^>]*>/g,'').trim().slice(0,60),lic:m.LicenseShortName?.value||'',v:2}}).filter(Boolean).slice(0,5);
   }catch(e){PIC[q]=[]}
   if(PIC[q].length)return PIC[q];
  }
  return [];
 }
-const picHTML=(p,more)=>`<img src="${h(p.src)}" alt="" onerror="this.parentNode.remove()"><figcaption><a href="${h(p.page)}" target="_blank" rel="noopener">${h(p.by||'작성자 정보 없음')}${p.lic?' · '+h(p.lic):''} · 위키미디어 공용</a>${more?'<button class="link" onclick="nextPic()">다른 사진</button>':''}</figcaption>`;
+const picHTML=(p,more)=>`<img src="${h(p.src)}" alt="" onerror="this.parentNode.remove()"><figcaption><a href="${h(p.page)}" target="_blank" rel="noopener">${h(p.by||'작성자 정보 없음')}${p.lic?' · '+h(p.lic):''} · 위키미디어 공용</a>${more?`<span>${more>1?'<button class="link" onclick="nextPic()">다른 사진</button>':''}<button class="link" onclick="noPic()">사진 빼기</button></span>`:''}</figcaption>`;
 async function loadPic(x){
  const key=x.img?.join('|'),ps=key?PIC[key]||(PIC[key]=await findPic(x.img)):[x.pic],f=$('pic');
  if(!f||!L?.cards||L.cards[L.k]!==x||L.st)return;
  if(!ps.length)return f.remove();
  x.pic=ps[(x.pi||0)%ps.length];saveSoon();
- f.innerHTML=picHTML(x.pic,ps.length>1);
+ f.innerHTML=picHTML(x.pic,ps.length);
 }
+function noPic(){const x=L.cards[L.k];x.nopic=1;x.pic=null;saveSoon();$('pic')?.remove()}
 function nextPic(){const x=L.cards[L.k];x.pi=(x.pi||0)+1;loadPic(x)}
 function cardNext(){L.k<L.cards.length-1?(L.k++,card()):stage(1)}
 function stage(s){
