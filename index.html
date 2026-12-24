@@ -346,9 +346,9 @@ function tone(ok){
 }
 
 /* ---------- Claude API ---------- */
-async function ask(msgs,max=2000,system){
+async function ask(msgs,max=2000,system,model){
  if(!S.key)throw new Error('설정에서 API 키를 먼저 입력하세요.');
- const body={model:S.model,max_tokens:max,messages:typeof msgs==='string'?[{role:'user',content:msgs}]:msgs};
+ const body={model:model||S.model,max_tokens:max,messages:typeof msgs==='string'?[{role:'user',content:msgs}]:msgs};
  if(system)body.system=system;
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':S.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
  const j=await r.json();
@@ -530,7 +530,7 @@ const lessonPrompt=(c,t,lv)=>`너는 코딩 학습 앱의 레슨 작가다. 학�
 ${c.ai||''}
 다음 네 부분을 한국어로 만든다.
 1. learn: 개념 설명 카드 3~4장. 각 카드는 title(15자 이내), body(3~5문장의 쉬운 설명), code(짧은 예시 코드, 없으면 빈 문자열), img(사진 검색어, 아래 규칙)다.
-   img 규칙: 에디터 화면, 창, 컴포넌트, 장치, 실행 결과 화면처럼 눈에 보이는 대상이 있는 카드에만 위키미디어 공용에서 찾을 영어 검색어 1~2개를 구체적인 것부터 넣는다. 각 검색어의 첫 단어는 반드시 Unity, Unreal, HTML, CSS, Python, JavaScript 같은 핵심 이름으로 쓴다(예: ["Unity Inspector Rigidbody","Unity editor"]). 문법, 개념, 코드 구조, 자주 하는 실수처럼 사진으로 보여 줄 대상이 없는 카드는 빈 배열로 둔다. 첫 카드는 이 개념이 왜 필요한지, 마지막 카드는 자주 하는 실수를 다룬다.
+   img 규칙: 에디터 화면, 창, 컴포넌트, 장치, 실행 결과 화면처럼 눈에 보이는 대상이 있는 카드에만 사진 검색에 쓸 영어 검색어 2개를 넣는다. 첫째는 구체적인 대상(예: "Arduino Uno board"), 둘째는 조금 넓은 대상이다. 각 검색어의 첫 단어는 반드시 Unity, Unreal, HTML, CSS, Python, JavaScript 같은 핵심 이름으로 쓴다(예: ["Unity Inspector Rigidbody","Unity editor"]). 문법, 개념, 코드 구조, 자주 하는 실수처럼 사진으로 보여 줄 대상이 없는 카드는 빈 배열로 둔다. 첫 카드는 이 개념이 왜 필요한지, 마지막 카드는 자주 하는 실수를 다룬다.
 2. quiz: learn에서 설명한 내용을 확인하는 문제 3개. 유형은 mc 2개, fill 1개.
 3. drill: 코드를 직접 다루는 연습 문제 3개. 유형은 input 1개, order 1개, fill이나 mc 1개이고 quiz보다 조금 어렵게 한다.
 ${UIK[c.id]?`   ui 규칙: 카드 내용이 에디터의 특정 창과 관련되면 그 창 이름을 다음 중 하나로 ui에 넣는다: ${UIK[c.id]}. 관련 창이 없으면 빈 문자열로 둔다.\n`:''}4. lab: 배운 내용으로 직접 만들어 보는 실습 과제 1개.
@@ -586,12 +586,12 @@ async function begin(o){
  try{
   const raw=sv||await askJSON(test?testPrompt(c,o.u):lessonPrompt(c,o.topic,o.lv),8000),j=JSON.parse(JSON.stringify(raw));
   if(!test){
-   L.cards=(Array.isArray(j.learn)?j.learn:[]).filter(x=>x&&x.body).map(x=>({title:String(x.title||''),body:String(x.body),code:String(x.code||''),img:(Array.isArray(x.img)?x.img:[]).map(String).filter(Boolean).slice(0,2),ui:String(x.ui||'').trim().toLowerCase()}));
+   L.cards=(Array.isArray(j.learn)?j.learn:[]).filter(x=>x&&x.body).map(x=>({title:String(x.title||''),body:String(x.body),code:String(x.code||''),img:(Array.isArray(x.img)?x.img:[]).map(String).filter(Boolean).slice(0,2),ui:String(x.ui||'').trim().toLowerCase(),...(Array.isArray(x.ps)&&{ps:x.ps})}));
    L.sets=[j.quiz,j.drill].map(a=>(Array.isArray(a)?a:[]).filter(prep));L.lab=mkChal(j.lab,c,o.topic);
    if(!L.cards.length||!L.sets.flat().length)throw new Error('받은 레슨 형식이 올바르지 않습니다.');
    if(!sv){delete S.les[lk];S.les[lk]=raw;const k=Object.keys(S.les);if(k.length>60)delete S.les[k[0]]}
    const nk=o.ci+'|'+o.topic;delete S.cards[nk];S.cards[nk]={cn:c.name,tp:o.topic,cards:L.cards};save();
-   L.st=0;L.k=0;return card();
+   L.st=0;L.k=0;L.pp=S.pics&&pickPics().catch(()=>{});return card();
   }
   L.q=(j.questions||[]).filter(prep);
   if(!L.q.length)throw new Error('받은 문제 형식이 올바르지 않습니다.');
@@ -606,7 +606,7 @@ const stgHTML=()=>hm()?`<div class="stg">${STG.map((t,k)=>`<span class="${k<L.st
 function card(){
  const k=L.k,x=L.cards[k],n=L.cards.length;
  app.innerHTML=`<div class="lesson"><div class="lt"><button class="icon" onclick="quit()">${I.x}</button><div class="bar"><i style="width:${(k+1)/n*100}%"></i></div><span class="mtag">${k+1} / ${n}</span></div>${stgHTML()}
- <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${ENG[L.ci]?S.pics?edFig(L.ci,x):'':S.pics&&!x.nopic&&(x.pic?.v||x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>
+ <div class="qa"><p class="tag">${h(L.topic)} · 개념 ${k+1}</p><h3>${h(x.title)}</h3><p class="body">${h(x.body)}</p>${ENG[L.ci]?S.pics?edFig(L.ci,x):'':S.pics&&!x.nopic&&(x.ps?x.ps.length:x.img?.length)?'<figure class="pic" id="pic"><div class="spin sm"></div></figure>':''}${x.code?`<pre>${hl(x.code)}</pre>`:''}</div>
  <footer class="foot"><div class="fbb">${k?'<button class="btn ghost" onclick="L.k--;card()">이전</button>':''}<button class="btn" onclick="cardNext()">${k<n-1?'다음':'문제 풀기'}</button></div></footer></div>`;
  scrollTo(0,0);if($('pic'))loadPic(x);
 }
@@ -634,29 +634,51 @@ function edFig(e,x){
  const q=x.img?.[0]||`${ENG[e].q} ${nm||'editor'}`;
  return `<figure class="pic">${k?edSVG(e,x.ui):''}<figcaption><em>${k?`${ENG[e].n} 기본 배치 · <b>${h(nm)}</b> 창`:''}</em><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}" target="_blank" rel="noopener">실제 화면 검색</a></figcaption></figure>`;
 }
-const PIC={};
-async function findPic(qs){
- for(const q of qs){
-  if(!PIC[q])try{
-   const r=await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q,gsrnamespace:6,gsrlimit:8,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:640,iiextmetadatafilter:'Artist|LicenseShortName'})),j=await r.json();
-   const w=q.toLowerCase().split(/[^a-z0-9#+]+/).filter(x=>x.length>1);
-   const fit=t=>{t=String(t).toLowerCase();return t.includes(w[0])&&(w.length<3||w.slice(1).some(x=>t.includes(x)))};
-   PIC[q]=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0],m=i?.extmetadata||{};
-    return i&&fit(p.title)&&/^image\/(png|jpeg|gif|webp|svg)/.test(i.mime)&&{src:i.thumburl||i.url,page:i.descriptionurl,by:(m.Artist?.value||'').replace(/<[^>]*>/g,'').trim().slice(0,60),lic:m.LicenseShortName?.value||'',v:2}}).filter(Boolean).slice(0,5);
-  }catch(e){PIC[q]=[]}
-  if(PIC[q].length)return PIC[q];
- }
- return [];
+const PIC={},CUT=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim(),WAIT=t=>new Promise(f=>setTimeout(f,t));
+const OFF={};
+async function getJ(u,n){for(let i=0;i<2&&(OFF[n]||0)<1;i++){let r;try{r=await fetch(u)}catch(e){OFF[n]=(OFF[n]||0)+.5;break}if(r.status===429){const w=+r.headers.get('retry-after');if(!w||w>5){OFF[n]=1;break}await WAIT(w*1000);continue}if(!r.ok)break;return r.json()}throw Error('pic')}
+const IMG=/^image\/(png|jpeg|gif|webp|svg)/,CMS='https://commons.wikimedia.org/w/api.php?';
+const cmsPic=(p,t)=>{const i=p.imageinfo?.[0],m=i?.extmetadata||{};return i&&IMG.test(i.mime)&&{src:i.thumburl||i.url,page:i.descriptionurl,by:CUT(m.Artist?.value).slice(0,60),lic:m.LicenseShortName?.value||'',t:t||p.title.replace(/^File:|\.\w+$/g,''),d:CUT(m.ImageDescription?.value).slice(0,90),s:'위키미디어 공용'}};
+const II={prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:800,iiextmetadatafilter:'Artist|LicenseShortName|ImageDescription',format:'json',origin:'*',action:'query'};
+const SRC={
+ async cms(q){const j=await getJ(CMS+new URLSearchParams({...II,generator:'search',gsrsearch:q,gsrnamespace:6,gsrlimit:10}),'cms');return Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>cmsPic(p)).filter(Boolean)},
+ async wiki(q){
+  const j=await getJ('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q,gsrlimit:5,prop:'pageimages',piprop:'name',pilicense:'free'}),'wiki');
+  const ps=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.pageimage);if(!ps.length)return [];
+  const k=await getJ(CMS+new URLSearchParams({...II,titles:ps.map(p=>'File:'+p.pageimage).join('|')}),'wiki'),m={};
+  Object.values(k.query?.pages||{}).forEach(p=>m[p.title.replace(/^File:/,'').replace(/ /g,'_')]=p);
+  return ps.map(p=>{const f=m[p.pageimage.replace(/ /g,'_')];return f&&cmsPic(f,`위키백과 문서 "${p.title}"의 대표 사진`)}).filter(Boolean)},
+ async ov(q){
+  const j=await getJ('https://api.openverse.org/v1/images/?'+new URLSearchParams({q,page_size:10,excluded_source:'wikimedia'}),'ov');
+  return (j.results||[]).filter(r=>r.source!=='wikimedia'&&(r.thumbnail||r.url)).map(r=>({src:r.thumbnail||r.url,page:r.foreign_landing_url||r.url,by:CUT(r.creator).slice(0,60),lic:r.license==='pdm'?'Public Domain':r.license==='cc0'?'CC0':`CC ${String(r.license).toUpperCase()} ${r.license_version||''}`.trim(),t:CUT(r.title),d:(r.tags||[]).map(x=>x.name).slice(0,8).join(', '),s:String(r.source||'Openverse').replace(/^./,c=>c.toUpperCase())}))}
+};
+async function cands(qs){
+ const k=qs.join('|');if(PIC[k])return PIC[k];
+ const g={};for(const n in SRC)g[n]=[];
+ for(const q of qs){await Promise.allSettled(Object.keys(SRC).map(n=>SRC[n](q).then(a=>g[n].push(...a))));if(Object.values(g).flat().length>=10)break}
+ const seen=new Set(),a=[];for(let i=0;a.length<18&&Object.values(g).some(x=>x[i]);i++)for(const n in g){const p=g[n][i];if(p&&!seen.has(p.src)&&seen.add(p.src))a.push(p)}
+ return a.length?(PIC[k]=a):a;
 }
-const picHTML=(p,more)=>`<img src="${h(p.src)}" alt="" onerror="this.parentNode.remove()"><figcaption><a href="${h(p.page)}" target="_blank" rel="noopener">${h(p.by||'작성자 정보 없음')}${p.lic?' · '+h(p.lic):''} · 위키미디어 공용</a>${more?`<span>${more>1?'<button class="link" onclick="nextPic()">다른 사진</button>':''}<button class="link" onclick="noPic()">사진 빼기</button></span>`:''}</figcaption>`;
+const fit=(p,q)=>{const w=q.toLowerCase().split(/[^a-z0-9#+]+/).filter(x=>x.length>1),t=p.t.toLowerCase();return t.includes(w[0])&&(w.length<3||w.slice(1).some(x=>t.includes(x)))};
+const keepPs=()=>{const r=S.les[`${L.ci}|${L.topic}|${L.lv}`];r?.learn?.forEach(c=>{const m=L.cards.find(x=>x.body===String(c.body));if(m?.ps)c.ps=m.ps});saveSoon()};
+async function pickPics(){
+ const cs=L.cards.filter(x=>x.img?.length&&!x.ps&&!x.nopic);if(!cs.length||ENG[L.ci])return;
+ const all=await Promise.all(cs.map(x=>cands(x.img).catch(()=>[]))),ok=cs.map((x,i)=>all[i].length?i:-1).filter(i=>i>=0);if(!ok.length)return;
+ let sel;
+ try{const t=await ask(`학습 카드마다 여러 사이트에서 찾은 후보 사진 목록(제목 — 설명/태그)이 있다. 카드 내용을 실제로 보여 주는 사진만 골라 잘 맞는 순서로 최대 3개 번호를 적는다. 이름만 같은 다른 대상(같은 이름의 사람·동물·식물·지명·제품 등), 카드와 관계없는 로고·아이콘·인물 사진, 글자만 있는 이미지는 고르지 않는다. 잘 맞는 것이 없으면 빈 배열로 둔다. JSON만 출력한다: {"카드번호":[후보번호]}\n\n`+ok.map(i=>`[카드 ${i}] ${cs[i].title}: ${cs[i].body.slice(0,160)}\n`+all[i].map((p,n)=>` ${n}. ${p.t}${p.d?' — '+p.d:''}`).join('\n')).join('\n\n'),800,null,MODELS[0][0]);sel=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){}
+ ok.forEach(i=>{const a=all[i],x=cs[i];x.ps=(sel?(Array.isArray(sel[i])?sel[i]:[]).map(n=>a[+n]):a.filter(p=>x.img.some(q=>fit(p,q)))).filter(Boolean).slice(0,4).map(({t,d,...p})=>({...p,v:3}));x.ps[0]&&(new Image().src=x.ps[0].src)});
+ keepPs();
+}
+const picHTML=(p,more)=>`<img src="${h(p.src)}" alt="" onerror="${more?'picErr()':'this.parentNode.remove()'}"><figcaption><a href="${h(p.page)}" target="_blank" rel="noopener">${h(p.by||'작성자 정보 없음')}${p.lic?' · '+h(p.lic):''} · ${h(p.s||'위키미디어 공용')}</a>${more?`<span>${more>1?'<button class="link" onclick="nextPic()">다른 사진</button>':''}<button class="link" onclick="noPic()">사진 빼기</button></span>`:''}</figcaption>`;
 async function loadPic(x){
- const key=x.img?.join('|'),ps=key?PIC[key]||(PIC[key]=await findPic(x.img)):[x.pic],f=$('pic');
- if(!f||!L?.cards||L.cards[L.k]!==x||L.st)return;
- if(!ps.length)return f.remove();
- x.pic=ps[(x.pi||0)%ps.length];saveSoon();
- f.innerHTML=picHTML(x.pic,ps.length);
+ if(!x.ps)await L.pp;
+ const f=$('pic');if(!f||!L?.cards||L.cards[L.k]!==x||L.st)return;
+ const ps=x.ps||[];if(!ps.length)return f.remove();
+ x.pic=ps[(x.pi||0)%ps.length];saveSoon();f.innerHTML=picHTML(x.pic,ps.length);
+ ps[((x.pi||0)+1)%ps.length]&&(new Image().src=ps[((x.pi||0)+1)%ps.length].src);
 }
-function noPic(){const x=L.cards[L.k];x.nopic=1;x.pic=null;saveSoon();$('pic')?.remove()}
+function picErr(){const x=L?.cards?.[L.k];if(!x?.ps)return $('pic')?.remove();x.ps=x.ps.filter(p=>p!==x.pic);keepPs();loadPic(x)}
+function noPic(){const x=L.cards[L.k];x.nopic=1;x.pic=null;x.ps=[];keepPs();$('pic')?.remove()}
 function nextPic(){const x=L.cards[L.k];x.pi=(x.pi||0)+1;loadPic(x)}
 function cardNext(){L.k<L.cards.length-1?(L.k++,card()):stage(1)}
 function stage(s){
@@ -1049,7 +1071,7 @@ function settings(msg=''){
  <label>모델<select id="md">${MODELS.map(([v,n])=>`<option value="${v}" ${v===S.model?'selected':''}>${n}</option>`).join('')}</select></label>
  <label>하루 목표 XP<select id="gl">${[20,30,50,100].map(v=>`<option ${v===S.goal?'selected':''}>${v}</option>`).join('')}</select></label>
  <label class="chk"><input type="checkbox" id="snd" ${S.sound?'checked':''}> 정답·오답 효과음</label>
- <label class="chk"><input type="checkbox" id="pcs" ${S.pics?'checked':''}> 학습 카드에 위키미디어 공용 사진 넣기</label>
+ <label class="chk"><input type="checkbox" id="pcs" ${S.pics?'checked':''}> 학습 카드에 사진 넣기 (위키미디어·위키백과·Openverse)</label>
  <div class="fbb"><button class="btn ghost" onclick="resetAll()">기록 초기화</button><button class="btn" onclick="saveSet()">저장</button></div>`);
 }
 function saveSet(){S.key=$('k').value.trim();S.model=$('md').value;S.goal=+$('gl').value;S.sound=$('snd').checked;S.pics=$('pcs').checked;save();closeModal();if(!L)home()}
